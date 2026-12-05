@@ -1,0 +1,39 @@
+@model IEnumerable<VetKlinik.Web.Models.Entities.EvcilHayvan>
+@{
+    ViewData["Title"] = "Evcil Hayvanlar";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Evcil Hayvanlar</h2>
+    <a class="btn btn-primary" asp-action="Olustur">+ Yeni Evcil Hayvan</a>
+</div>
+
+<div class="row g-3">
+    @foreach (var h in Model)
+    {
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                @if (!string.IsNullOrWhiteSpace(h.FotografYolu))
+                {
+                    <img src="@h.FotografYolu" class="card-img-top" style="height:180px;object-fit:cover;" alt="@h.Ad" />
+                }
+                <div class="card-body">
+                    <h5 class="card-title">@h.Ad <span class="badge bg-secondary">@h.Tur</span></h5>
+                    <p class="card-text small text-muted mb-2">
+                        Irk: <strong>@h.Irk</strong> • Kilo: <strong>@h.Kilo kg</strong><br />
+                        Doğum: @h.DogumTarihi.ToString("dd.MM.yyyy") • Aşı Kaydı: @h.AsiKayitlari.Count
+                    </p>
+                </div>
+                <div class="card-footer bg-white d-flex justify-content-between">
+                    <a class="btn btn-sm btn-outline-primary" asp-action="Detay" asp-route-id="@h.Id">Aşı & Detay</a>
+                    <div class="d-flex gap-1">
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Duzenle" asp-route-id="@h.Id">Düzenle</a>
+                        <form asp-action="Sil" asp-route-id="@h.Id" method="post" onsubmit="return confirm('Silmek istediğinize emin misiniz?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

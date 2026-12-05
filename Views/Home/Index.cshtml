@@ -1,0 +1,76 @@
+@using VetKlinik.Web.Models.Entities
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var hizmetler = ViewBag.Hizmetler as List<Hizmet> ?? new();
+    var veterinerler = ViewBag.Veterinerler as List<Veteriner> ?? new();
+}
+
+<div class="p-4 p-md-5 mb-4 rounded-3 bg-light border">
+    <div class="container-fluid py-2">
+        <h1 class="display-6 fw-bold">Veteriner Kliniği Randevu ve Hasta Takip Sistemi</h1>
+        <p class="col-md-9 fs-6 text-muted">
+            Evcil hayvanlarınızın aşı ve muayene geçmişini takip edin, hekimlerin müsaitlik saatlerine göre
+            çakışmasız randevu oluşturun ve REST API / MCP araçlarıyla entegre çalışın.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <a class="btn btn-primary" asp-controller="Randevu" asp-action="Olustur">Randevu Al</a>
+            <a class="btn btn-outline-secondary" asp-controller="Hayvan" asp-action="Index">Evcil Hayvanlarım</a>
+            @if (User.IsInRole("Admin"))
+            {
+                <a class="btn btn-warning" asp-controller="Admin" asp-action="Index">Admin Paneli</a>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-bold">Klinik Hizmetleri</div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Hizmet</th>
+                            <th>Klinik</th>
+                            <th>Süre</th>
+                            <th>Ücret</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var h in hizmetler)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@h.Ad</strong>
+                                    @if (!string.IsNullOrWhiteSpace(h.Aciklama))
+                                    {
+                                        <div class="small text-muted">@h.Aciklama</div>
+                                    }
+                                </td>
+                                <td>@h.Klinik?.Ad</td>
+                                <td>@h.SureDakika dk</td>
+                                <td>@h.Ucret.ToString("0.00") ₺</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-bold">Veteriner Hekimlerimiz</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var v in veterinerler)
+                {
+                    <li class="list-group-item">
+                        <div class="fw-semibold">@v.AdSoyad</div>
+                        <div class="small text-muted">@v.UzmanlikAlani • @v.Klinik?.Ad</div>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

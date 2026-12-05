@@ -1,0 +1,99 @@
+@using VetKlinik.Web.Models.Entities
+@model IEnumerable<Randevu>
+@{
+    bool isAdmin = User.IsInRole("Admin");
+    bool isVet = User.IsInRole("Veteriner");
+    bool canManage = isAdmin || isVet;
+    ViewData["Title"] = isAdmin ? "Tüm Randevular" : isVet ? "Randevularım & Muayene" : "Randevularım";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">@ViewData["Title"]</h2>
+        <small class="text-muted">
+            @if (isAdmin)
+            {
+                <span>Admin görünümü: Tüm klinik randevularını inceleyebilir ve yönetebilirsiniz.</span>
+            }
+            else if (isVet)
+            {
+                <span>Veteriner görünümü: Size ait randevuları onaylayabilir, reddedebilir veya muayene notu girebilirsiniz.</span>
+            }
+            else
+            {
+                <span>Üye görünümü: Evcil hayvanlarınız için yeni randevu alabilir ve durumlarını takip edebilirsiniz.</span>
+            }
+        </small>
+    </div>
+    <a class="btn btn-primary" asp-action="Olustur">+ Yeni Randevu Al</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Tarih / Saat</th>
+                    <th>Evcil Hayvan</th>
+                    @if (isAdmin || isVet)
+                    {
+                        <th>Sahibi</th>
+                    }
+                    <th>Hizmet</th>
+                    <th>Veteriner</th>
+                    <th>Ücret</th>
+                    <th>Durum</th>
+                    <th>Muayene Notu</th>
+                    @if (canManage)
+                    {
+                        <th>İşlem</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="@(canManage ? 9 : 7)" class="text-center text-muted py-4">
+                            Henüz kayıtlı randevu bulunmuyor.
+                        </td>
+                    </tr>
+                }
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>@r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") - @r.BitisZamani.ToString("HH:mm")</td>
+                        <td>@r.EvcilHayvan?.Ad</td>
+                        @if (isAdmin || isVet)
+                        {
+                            <td>@(r.EvcilHayvan?.Sahip?.AdSoyad ?? r.EvcilHayvan?.Sahip?.Email ?? "-")</td>
+                        }
+                        <td>@r.Hizmet?.Ad</td>
+                        <td>@r.Veteriner?.AdSoyad</td>
+                        <td>@r.Ucret.ToString("0.00") ₺</td>
+                        <td>
+                            <span class="badge @(r.Durum == RandevuDurumu.Onaylandi ? "bg-success" : r.Durum == RandevuDurumu.Reddedildi ? "bg-danger" : r.Durum == RandevuDurumu.Tamamlandi ? "bg-primary" : "bg-warning text-dark")">
+                                @r.Durum
+                            </span>
+                        </td>
+                        <td>@(r.MuayeneNotu ?? "-")</td>
+                        @if (canManage)
+                        {
+                            <td>
+                                <form asp-action="DurumGuncelle" method="post" class="d-flex flex-column gap-1">
+                                    <input type="hidden" name="id" value="@r.Id" />
+                                    <input type="text" name="muayeneNotu" value="@r.MuayeneNotu" placeholder="Muayene notu..." class="form-control form-control-sm" />
+                                    <div class="d-flex gap-1">
+                                        <button type="submit" name="yeniDurum" value="@RandevuDurumu.Onaylandi" class="btn btn-success btn-sm">Onayla</button>
+                                        <button type="submit" name="yeniDurum" value="@RandevuDurumu.Reddedildi" class="btn btn-danger btn-sm">Reddet</button>
+                                        <button type="submit" name="yeniDurum" value="@RandevuDurumu.Tamamlandi" class="btn btn-primary btn-sm">Tamamla</button>
+                                    </div>
+                                </form>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

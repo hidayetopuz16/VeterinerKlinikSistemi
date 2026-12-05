@@ -1,0 +1,115 @@
+@using VetKlinik.Web.Models.Entities
+@using VetKlinik.Web.Models.DTOs
+@{
+    ViewData["Title"] = "Admin Paneli";
+    var rapor = ViewBag.Rapor as List<HizmetCiroRaporDto> ?? new();
+    var veterinerler = ViewBag.Veterinerler as List<Veteriner> ?? new();
+}
+
+<h2 class="mb-4">Admin Yönetim ve Rapor Paneli</h2>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white fw-bold">Hizmet Bazlı Randevu ve Ciro Raporu (LINQ)</div>
+    <div class="card-body p-0">
+        <table class="table table-bordered mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Hizmet</th>
+                    <th>Klinik</th>
+                    <th>Aktif Randevu</th>
+                    <th>Onaylı / Tamamlanan</th>
+                    <th>Toplam Ciro</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in rapor)
+                {
+                    <tr>
+                        <td>@item.HizmetAdi</td>
+                        <td>@item.KlinikAdi</td>
+                        <td>@item.ToplamRandevuSayisi</td>
+                        <td>@item.OnayliVeyaTamamlananSayisi</td>
+                        <td><strong>@item.ToplamCiro.ToString("0.00") ₺</strong></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Yeni Hizmet Ekle</div>
+            <form asp-action="HizmetEkle" method="post" class="card-body">
+                <div class="mb-2">
+                    <label class="form-label">Klinik</label>
+                    <select name="klinikId" asp-items="ViewBag.KlinikSecim" class="form-select"></select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Hizmet Adı</label>
+                    <input type="text" name="ad" class="form-control" required />
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Açıklama</label>
+                    <input type="text" name="aciklama" class="form-control" />
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Süre (Dakika)</label>
+                    <input type="number" name="sureDakika" value="30" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Ücret (₺)</label>
+                    <input type="number" step="0.01" name="ucret" value="750" class="form-control" required />
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Hizmet Kaydet</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Yeni Veteriner Hekim Ekle</div>
+            <form asp-action="VeterinerEkle" method="post" class="card-body">
+                <div class="mb-2">
+                    <label class="form-label">Klinik</label>
+                    <select name="klinikId" asp-items="ViewBag.KlinikSecim" class="form-select"></select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Ad Soyad</label>
+                    <input type="text" name="adSoyad" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Uzmanlık Alanı</label>
+                    <input type="text" name="uzmanlikAlani" class="form-control" required />
+                </div>
+                <button type="submit" class="btn btn-success w-100">Veteriner Kaydet</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Hekim Müsaitlik Saati Ekle</div>
+            <form asp-action="MusaitlikEkle" method="post" class="card-body">
+                <div class="mb-2">
+                    <label class="form-label">Veteriner</label>
+                    <select name="veterinerId" asp-items="ViewBag.VeterinerSecim" class="form-select"></select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Gün</label>
+                    <select name="gun" asp-items="Html.GetEnumSelectList<DayOfWeek>()" class="form-select"></select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Başlangıç Saati</label>
+                    <input type="time" name="baslangicSaati" value="09:00" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Bitiş Saati</label>
+                    <input type="time" name="bitisSaati" value="17:00" class="form-control" required />
+                </div>
+                <button type="submit" class="btn btn-warning w-100">Müsaitlik Ekle</button>
+            </form>
+        </div>
+    </div>
+</div>

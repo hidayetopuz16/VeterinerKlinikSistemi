@@ -1,0 +1,44 @@
+@model VetKlinik.Web.Models.DTOs.RandevuOlusturDto
+@{
+    ViewData["Title"] = "Randevu Oluştur";
+}
+
+<h2>Yeni Randevu Oluştur</h2>
+<form asp-action="Olustur" method="post" class="card card-body shadow-sm col-md-7 mt-3">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+    <div class="mb-3">
+        <label asp-for="EvcilHayvanId" class="form-label">Evcil Hayvan</label>
+        <select asp-for="EvcilHayvanId" asp-items="ViewBag.Hayvanlar" class="form-select">
+            <option value="">Seçiniz...</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="HizmetId" class="form-label">Hizmet</label>
+        <select asp-for="HizmetId" asp-items="ViewBag.Hizmetler" class="form-select">
+            <option value="">Seçiniz...</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="VeterinerId" class="form-label">Veteriner Hekim</label>
+        <select asp-for="VeterinerId" asp-items="ViewBag.Veterinerler" class="form-select">
+            <option value="">Seçiniz...</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="BaslangicZamani" class="form-label">Başlangıç Tarih ve Saati</label>
+        <input asp-for="BaslangicZamani" type="datetime-local" class="form-control" />
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Randevu Talebi Gönder</button>
+        <a asp-action="Index" class="btn btn-secondary">İptal</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

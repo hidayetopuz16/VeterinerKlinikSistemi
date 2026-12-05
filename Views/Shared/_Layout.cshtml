@@ -1,0 +1,134 @@
+@using Microsoft.AspNetCore.Identity
+@using VetKlinik.Web.Models.Entities
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    string rolEtiketi = User.IsInRole("Admin") ? "Admin"
+        : User.IsInRole("Veteriner") ? "Veteriner"
+        : User.IsInRole("Uye") ? "Üye"
+        : "Misafir";
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Veteriner Kliniği Sistemi</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4">
+            <div class="container">
+                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">🐾 PatiDost Klinik</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                        </li>
+
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-warning fw-semibold" asp-controller="Admin" asp-action="Index">Admin Paneli & Rapor</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Randevu" asp-action="Index">Tüm Randevular</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Hayvan" asp-action="Index">Tüm Hastalar</a>
+                                </li>
+                            }
+                            else if (User.IsInRole("Veteriner"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-info fw-semibold" asp-controller="Randevu" asp-action="Index">Randevularım & Muayene</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Hayvan" asp-action="Index">Hasta & Aşı Takibi</a>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Hayvan" asp-action="Index">Evcil Hayvanlarım</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Randevu" asp-action="Index">Randevularım</a>
+                                </li>
+                            }
+                        }
+                    </ul>
+
+                    <ul class="navbar-nav align-items-center">
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            <li class="nav-item me-2">
+                                <span class="badge @(User.IsInRole("Admin") ? "bg-warning text-dark" : User.IsInRole("Veteriner") ? "bg-info text-dark" : "bg-success")">
+                                    @rolEtiketi
+                                </span>
+                            </li>
+                            <li class="nav-item me-2 text-light small">
+                                @User.Identity?.Name
+                            </li>
+                            <li class="nav-item">
+                                <form asp-controller="Hesap" asp-action="Cikis" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-light btn-sm">Çıkış</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item me-2">
+                                <a class="btn btn-outline-light btn-sm" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-warning btn-sm" asp-controller="Hesap" asp-action="Kayit">Üye Ol</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container pb-5">
+        @if (TempData["Mesaj"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["Mesaj"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Hata"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @TempData["Hata"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top py-3 text-center text-muted small bg-light mt-auto">
+        <div class="container">
+            Veteriner Kliniği Randevu ve Hasta Takip Sistemi • ASP.NET Core MVC & MCP
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

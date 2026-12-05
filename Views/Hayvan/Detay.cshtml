@@ -1,0 +1,86 @@
+@model VetKlinik.Web.Models.Entities.EvcilHayvan
+@{
+    ViewData["Title"] = $"{Model.Ad} - Aşı ve Muayene Geçmişi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>@Model.Ad (@Model.Tur - @Model.Irk)</h2>
+    <a class="btn btn-secondary btn-sm" asp-action="Index">Listeye Dön</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-7">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold">Aşı Kayıtları</div>
+            <div class="card-body p-0">
+                <table class="table table-striped mb-0">
+                    <thead>
+                        <tr>
+                            <th>Aşı Adı</th>
+                            <th>Yapıldığı Tarih</th>
+                            <th>Sonraki Doz</th>
+                            <th>Not</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in Model.AsiKayitlari.OrderByDescending(x => x.YapildigiTarih))
+                        {
+                            <tr>
+                                <td>@a.AsiAdi</td>
+                                <td>@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                                <td>@(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                <td>@a.Notlar</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Randevu ve Muayene Notları</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var r in Model.Randevular.OrderByDescending(x => x.BaslangicZamani))
+                {
+                    <li class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <strong>@r.Hizmet?.Ad • @r.Veteriner?.AdSoyad</strong>
+                            <span class="badge bg-info text-dark">@r.Durum</span>
+                        </div>
+                        <div class="small text-muted">@r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</div>
+                        @if (!string.IsNullOrWhiteSpace(r.MuayeneNotu))
+                        {
+                            <div class="mt-1 small"><strong>Muayene Notu:</strong> @r.MuayeneNotu</div>
+                        }
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Yeni Aşı Kaydı Ekle</div>
+            <form asp-action="AsiEkle" method="post" class="card-body">
+                <input type="hidden" name="evcilHayvanId" value="@Model.Id" />
+                <div class="mb-3">
+                    <label class="form-label">Aşı Adı</label>
+                    <input type="text" name="asiAdi" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Yapıldığı Tarih</label>
+                    <input type="date" name="yapildigiTarih" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Sonraki Doz Tarihi</label>
+                    <input type="date" name="sonrakiDozTarihi" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Notlar</label>
+                    <input type="text" name="notlar" class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-success w-100">Aşı Kaydı Ekle</button>
+            </form>
+        </div>
+    </div>
+</div>
