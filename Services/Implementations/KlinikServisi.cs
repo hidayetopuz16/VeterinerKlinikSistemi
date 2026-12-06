@@ -146,6 +146,9 @@ public class KlinikServisi : IKlinikServisi
 
     public async Task<IslemSonucuDto<Randevu>> RandevuOlusturAsync(RandevuOlusturDto dto, string userId, bool isAdminOrVet)
     {
+        if (dto.BaslangicZamani < DateTime.Now.AddMinutes(-1))
+            return IslemSonucuDto<Randevu>.Hata("Geçmiş bir tarih veya saate randevu oluşturulamaz.");
+
         var hayvan = await _context.EvcilHayvanlar.FirstOrDefaultAsync(e => e.Id == dto.EvcilHayvanId);
         if (hayvan == null)
             return IslemSonucuDto<Randevu>.Hata("Seçilen evcil hayvan bulunamadı.");

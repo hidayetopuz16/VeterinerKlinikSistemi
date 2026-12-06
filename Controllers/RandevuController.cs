@@ -112,12 +112,61 @@ public class RandevuController : Controller
                 return Forbid();
         }
 
+        if (randevu.Durum == RandevuDurumu.Tamamlandi || randevu.Durum == RandevuDurumu.Reddedildi)
+        {
+            TempData["Hata"] = $"'{randevu.Durum}' durumundaki bir randevunun durumu değiştirilemez.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        if (randevu.Durum == RandevuDurumu.Bekliyor && yeniDurum == RandevuDurumu.Tamamlandi)
+        {
+            TempData["Hata"] = "Bekleyen bir randevu onaylanmadan doğrudan tamamlandı olarak işaretlenemez.";
+            return RedirectToAction(nameof(Index));
+        }
+
         randevu.Durum = yeniDurum;
         if (!string.IsNullOrWhiteSpace(muayeneNotu))
             randevu.MuayeneNotu = muayeneNotu.Trim();
 
         await _context.SaveChangesAsync();
         TempData["Mesaj"] = $"Randevu durumu '{yeniDurum}' olarak güncellendi.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> IptalEt(int id, string? iptalNedeni)
+    {
+        var randevu = await _context.Randevular
+            .Include(r => r.EvcilHayvan)
+            .FirstOrDefaultAsync(r => r.Id == id);
+
+        if (randevu == null) return NotFound();
+
+        bool sahipMi = randevu.EvcilHayvan != null && randevu.EvcilHayvan.SahipId == CurrentUserId;
+        bool yetkiliVetMi = false;
+        if (IsVet && !IsAdmin)
+        {
+            var vet = await _context.Veterinerler.FirstOrDefaultAsync(v => v.UserId == CurrentUserId);
+            yetkiliVetMi = vet != null && randevu.VeterinerId == vet.Id;
+        }
+
+        if (!IsAdmin && !yetkiliVetMi && !sahipMi)
+            return Forbid();
+
+        if (randevu.Durum == RandevuDurumu.Tamamlandi || randevu.Durum == RandevuDurumu.Reddedildi)
+        {
+            TempData["Hata"] = "Tamamlanmış veya zaten iptal/reddedilmiş randevular iptal edilemez.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        randevu.Durum = RandevuDurumu.Reddedildi;
+        var notEk = string.IsNullOrWhiteSpace(iptalNedeni) ? "İptal edildi." : $"İptal nedeni: {iptalNedeni.Trim()}";
+        randevu.MuayeneNotu = string.IsNullOrWhiteSpace(randevu.MuayeneNotu)
+            ? notEk
+            : $"{randevu.MuayeneNotu} | {notEk}";
+
+        await _context.SaveChangesAsync();
+        TempData["Mesaj"] = "Randevu başarıyla iptal edildi.";
         return RedirectToAction(nameof(Index));
     }
 }
