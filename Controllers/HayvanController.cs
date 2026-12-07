@@ -136,6 +136,18 @@ public class HayvanController : Controller
             return RedirectToAction(nameof(Detay), new { id = evcilHayvanId });
         }
 
+        if (yapildigiTarih.Date > DateTime.Today)
+        {
+            TempData["Hata"] = "Aşı yapıldığı tarih bugünden ileri bir tarih olamaz.";
+            return RedirectToAction(nameof(Detay), new { id = evcilHayvanId });
+        }
+
+        if (sonrakiDozTarihi.HasValue && sonrakiDozTarihi.Value.Date < yapildigiTarih.Date)
+        {
+            TempData["Hata"] = "Sonraki doz tarihi, aşının yapıldığı tarihten önce olamaz.";
+            return RedirectToAction(nameof(Detay), new { id = evcilHayvanId });
+        }
+
         _context.AsiKayitlari.Add(new AsiKaydi
         {
             EvcilHayvanId = evcilHayvanId,

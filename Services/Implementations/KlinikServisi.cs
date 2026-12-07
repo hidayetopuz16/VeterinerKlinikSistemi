@@ -17,6 +17,9 @@ public class KlinikServisi : IKlinikServisi
 
     public async Task<List<VeterinerUygunlukDto>> UygunSaatleriGetirAsync(int hizmetId, DateTime tarih)
     {
+        if (tarih.Date < DateTime.Today)
+            return new List<VeterinerUygunlukDto>();
+
         var hizmet = await _context.Hizmetler
             .Include(h => h.Klinik)
             .FirstOrDefaultAsync(h => h.Id == hizmetId);
