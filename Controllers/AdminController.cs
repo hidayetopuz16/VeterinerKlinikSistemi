@@ -20,8 +20,17 @@ public class AdminController : Controller
         _klinikServisi = klinikServisi;
     }
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(DateTime? baslangic = null, DateTime? bitis = null)
     {
+        if (baslangic.HasValue && bitis.HasValue && bitis.Value.Date < baslangic.Value.Date)
+        {
+            TempData["Hata"] = "Rapor bitiş tarihi başlangıç tarihinden önce olamaz.";
+            baslangic = null;
+            bitis = null;
+        }
+
+        ViewBag.Baslangic = baslangic?.ToString("yyyy-MM-dd");
+        ViewBag.Bitis = bitis?.ToString("yyyy-MM-dd");
         ViewBag.Klinikler = await _context.Klinikler.ToListAsync();
         ViewBag.Hizmetler = await _context.Hizmetler.Include(h => h.Klinik).ToListAsync();
         ViewBag.Veterinerler = await _context.Veterinerler
@@ -29,7 +38,7 @@ public class AdminController : Controller
             .Include(v => v.Musaitlikler)
             .Include(v => v.VeterinerHizmetler).ThenInclude(vh => vh.Hizmet)
             .ToListAsync();
-        ViewBag.Rapor = await _klinikServisi.HizmetCiroRaporuGetirAsync();
+        ViewBag.Rapor = await _klinikServisi.HizmetCiroRaporuGetirAsync(baslangic, bitis?.Date.AddDays(1).AddTicks(-1));
         ViewBag.KlinikSecim = new SelectList(await _context.Klinikler.ToListAsync(), "Id", "Ad");
         ViewBag.VeterinerSecim = new SelectList(await _context.Veterinerler.ToListAsync(), "Id", "AdSoyad");
         ViewBag.HizmetSecim = new SelectList(await _context.Hizmetler.ToListAsync(), "Id", "Ad");
@@ -39,9 +48,15 @@ public class AdminController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> HizmetEkle(int klinikId, string ad, string? aciklama, int sureDakika, decimal ucret)
     {
-        if (string.IsNullOrWhiteSpace(ad) || sureDakika < 5)
+        if (string.IsNullOrWhiteSpace(ad) || sureDakika < 5 || ucret < 0)
         {
-            TempData["Hata"] = "Hizmet adı ve geçerli süre (en az 5 dk) zorunludur.";
+            TempData["Hata"] = "Hizmet adı, geçerli süre (en az 5 dk) ve sıfır veya pozitif ücret zorunludur.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        if (!await _context.Klinikler.AnyAsync(k => k.Id == klinikId))
+        {
+            TempData["Hata"] = "Seçilen klinik bulunamadı.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -76,6 +91,12 @@ public class AdminController : Controller
             return RedirectToAction(nameof(Index));
         }
 
+        if (!await _context.Klinikler.AnyAsync(k => k.Id == klinikId))
+        {
+            TempData["Hata"] = "Seçilen klinik bulunamadı.";
+            return RedirectToAction(nameof(Index));
+        }
+
         var vet = new Veteriner
         {
             KlinikId = klinikId,
@@ -102,6 +123,24 @@ public class AdminController : Controller
         if (bitisSaati <= baslangicSaati)
         {
             TempData["Hata"] = "Bitiş saati başlangıç saatinden büyük olmalıdır.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        if (!await _context.Veterinerler.AnyAsync(v => v.Id == veterinerId))
+        {
+            TempData["Hata"] = "Seçilen veteriner bulunamadı.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        bool cakismaVar = await _context.VeterinerMusaitlikler.AnyAsync(m =>
+            m.VeterinerId == veterinerId &&
+            m.Gun == gun &&
+            baslangicSaati < m.BitisSaati &&
+            bitisSaati > m.BaslangicSaati);
+
+        if (cakismaVar)
+        {
+            TempData["Hata"] = "Seçilen gün ve saat aralığı hekimin mevcut müsaitlik saatiyle çakışıyor.";
             return RedirectToAction(nameof(Index));
         }
 
