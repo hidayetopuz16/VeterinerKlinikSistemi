@@ -28,14 +28,30 @@ public class KlinikMcpTools
         [Description("Tarih (YYYY-MM-DD formatında, boş bırakılırsa bugün)")] string? tarih = null)
     {
         DateTime hedefTarih = DateTime.Today;
-        if (!string.IsNullOrWhiteSpace(tarih) && DateTime.TryParse(tarih, out var parsed))
+        if (!string.IsNullOrWhiteSpace(tarih))
         {
+            if (!DateTime.TryParse(tarih, out var parsed))
+            {
+                return JsonSerializer.Serialize(new { basarili = false, mesaj = "Geçersiz tarih formatı. Örnek: 2026-12-10" });
+            }
             hedefTarih = parsed.Date;
+        }
+
+        if (hedefTarih < DateTime.Today)
+        {
+            return JsonSerializer.Serialize(new
+            {
+                basarili = false,
+                mesaj = "Geçmiş bir tarih için uygun saat listelenemez.",
+                tarih = hedefTarih.ToString("yyyy-MM-dd"),
+                hizmetId
+            }, new JsonSerializerOptions { WriteIndented = true });
         }
 
         var sonuc = await _klinikServisi.UygunSaatleriGetirAsync(hizmetId, hedefTarih);
         return JsonSerializer.Serialize(new
         {
+            basarili = true,
             tarih = hedefTarih.ToString("yyyy-MM-dd"),
             hizmetId,
             uygunHekimler = sonuc

@@ -63,7 +63,10 @@ public class KlinikApiController : ControllerBase
         if (hizmetId <= 0)
             return BadRequest(new { mesaj = "Geçerli bir hizmetId parametresi girilmelidir." });
 
-        var hedefTarih = tarih ?? DateTime.Today;
+        var hedefTarih = tarih?.Date ?? DateTime.Today;
+        if (hedefTarih < DateTime.Today)
+            return BadRequest(new { mesaj = "Geçmiş bir tarih için uygun hekim sorgulanamaz." });
+
         var sonuc = await _klinikServisi.UygunSaatleriGetirAsync(hizmetId, hedefTarih);
         return Ok(sonuc);
     }
@@ -90,7 +93,11 @@ public class KlinikApiController : ControllerBase
     [Authorize(Roles = "Admin,Veteriner")]
     public async Task<IActionResult> HizmetCiroRaporu([FromQuery] DateTime? baslangic = null, [FromQuery] DateTime? bitis = null)
     {
-        var rapor = await _klinikServisi.HizmetCiroRaporuGetirAsync(baslangic, bitis);
+        if (baslangic.HasValue && bitis.HasValue && bitis.Value.Date < baslangic.Value.Date)
+            return BadRequest(new { mesaj = "Bitiş tarihi başlangıç tarihinden önce olamaz." });
+
+        var bitisFiltre = bitis?.Date.AddDays(1).AddTicks(-1);
+        var rapor = await _klinikServisi.HizmetCiroRaporuGetirAsync(baslangic, bitisFiltre);
         return Ok(rapor);
     }
 
