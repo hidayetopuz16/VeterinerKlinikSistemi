@@ -3,6 +3,21 @@
     ViewData["Title"] = $"{Model.Ad} - Aşı ve Muayene Geçmişi";
 }
 
+@if (TempData["Mesaj"] is string hMesaj)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @hMesaj
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}
+@if (TempData["Hata"] is string hHata)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @hHata
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}
+
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2>@Model.Ad (@Model.Tur - @Model.Irk)</h2>
     <a class="btn btn-secondary btn-sm" asp-action="Index">Listeye Dön</a>

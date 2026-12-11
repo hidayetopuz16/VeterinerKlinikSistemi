@@ -7,6 +7,21 @@
     ViewData["Title"] = isAdmin ? "Tüm Randevular" : isVet ? "Randevularım & Muayene" : "Randevularım";
 }
 
+@if (TempData["Mesaj"] is string rMesaj)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @rMesaj
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}
+@if (TempData["Hata"] is string rHata)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @rHata
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}
+
 <div class="d-flex justify-content-between align-items-center mb-3">
     <div>
         <h2 class="mb-0">@ViewData["Title"]</h2>

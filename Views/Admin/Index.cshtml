@@ -9,7 +9,15 @@
 <h2 class="mb-4">Admin Yönetim ve Rapor Paneli</h2>
 
 <div class="card shadow-sm mb-4">
-    <div class="card-header bg-white fw-bold">Hizmet Bazlı Randevu ve Ciro Raporu (LINQ)</div>
+    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span class="fw-bold">Hizmet Bazlı Randevu ve Ciro Raporu (LINQ)</span>
+        <form asp-action="Index" method="get" class="d-flex flex-wrap align-items-center gap-2">
+            <input type="date" name="baslangic" value="@Context.Request.Query["baslangic"]" class="form-control form-control-sm" aria-label="Başlangıç Tarihi" />
+            <input type="date" name="bitis" value="@Context.Request.Query["bitis"]" class="form-control form-control-sm" aria-label="Bitiş Tarihi" />
+            <button type="submit" class="btn btn-sm btn-outline-primary">Filtrele</button>
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Sıfırla</a>
+        </form>
+    </div>
     <div class="card-body p-0">
         <table class="table table-bordered mb-0">
             <thead class="table-light">
