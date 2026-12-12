@@ -5,7 +5,7 @@
 - **Adı Soyadı:** HİDAYET OPUZ
 - **Ders Grubu:** A GRUBU
 - **GitHub Bağlantısı:** https://github.com/hidayetopuz16/VeterinerKlinikSistemi
-- **Canlı Demo:** Yayına alındığında eklenecek
+- **Canlı Demo:** https://veterinerkliniksistemi.onrender.com
 
 ## Proje Hakkında
 Bu proje, veteriner kliniklerinin çalışma saatlerini ve hizmetlerini, veteriner hekimlerin uzmanlık ve müsaitlik durumlarını, evcil hayvanların aşı ve muayene kayıtlarını, onaylı randevu süreçlerini ve rol bazlı kullanıcı yetkilerini yönetmek amacıyla geliştirilen bir ASP.NET Core MVC web uygulamasıdır. Sistem ayrıca LINQ tabanlı sorgular sunan bir REST API ve yapay zekâ asistanlarının (örneğin MCP Inspector / uyumlu istemciler) çağırabileceği araçlar sunan bir MCP (Model Context Protocol) sunucusu içerir.
@@ -28,4 +28,5 @@ Bu proje, veteriner kliniklerinin çalışma saatlerini ve hizmetlerini, veterin
 - [x] MVC arayüzleri, CRUD işlemleri, tarih filtreleri ve doğrulamalar
 - [x] REST API ve MCP sunucusu entegrasyonu ve tarih doğrulamaları
 - [x] Docker konteyner yapılandırması (Dockerfile ve .dockerignore)
-- [ ] Canlı demo yayını, ER diyagramı, ekran görüntüleri ve repoyu Public'e alma
+- [x] Canlı demo yayını (`https://veterinerkliniksistemi.onrender.com`)
+- [ ] ER diyagramı, ekran görüntüleri ve repoyu Public'e alma
