@@ -36,7 +36,8 @@ builder.Services.AddControllersWithViews();
 builder.Services
     .AddMcpServer()
     .WithHttpTransport()
-    .WithToolsFromAssembly();
+    .WithToolsFromAssembly()
+    .AddAuthorizationFilters();
 
 var app = builder.Build();
 
