@@ -3,507 +3,316 @@
     ViewData["Title"] = "Ana Sayfa";
     var hizmetler = ViewBag.Hizmetler as List<Hizmet> ?? new();
     var veterinerler = ViewBag.Veterinerler as List<Veteriner> ?? new();
-    var klinikler = hizmetler
-        .Select(h => h.Klinik)
-        .Concat(veterinerler.Select(v => v.Klinik))
-        .Where(k => k != null)
-        .GroupBy(k => k!.Id)
-        .Select(g => g.First()!)
-        .ToList();
-    var birincilKlinik = klinikler.FirstOrDefault();
-    var klinikAdi = birincilKlinik?.Ad ?? "PatiDost Veteriner Kliniği";
-    var adresMetni = !string.IsNullOrWhiteSpace(birincilKlinik?.Adres)
-        ? birincilKlinik!.Adres
-        : "Kemalpaşa Mah. Üniversite Cad. No: 42, Serdivan / Sakarya";
-    var haritaUrl = $"https://www.google.com/maps/search/?api=1&query={Uri.EscapeDataString(adresMetni)}";
-
-    var simdi = DateTime.Now;
-    var saatDakika = simdi.Hour * 60 + simdi.Minute;
-    bool klinikAcikMi = simdi.DayOfWeek switch
-    {
-        DayOfWeek.Sunday => saatDakika >= 10 * 60 && saatDakika <= 15 * 60,
-        DayOfWeek.Saturday => saatDakika >= 9 * 60 + 30 && saatDakika <= 17 * 60,
-        _ => saatDakika >= 9 * 60 && saatDakika <= 19 * 60
-    };
+    bool isAuthenticated = User.Identity?.IsAuthenticated == true;
+    bool isAdmin = User.IsInRole("Admin");
+    bool isVet = User.IsInRole("Veteriner");
 }
 
-<style>
-    section[id] {
-        scroll-margin-top: 76px;
-    }
-    .clinic-hero {
-        background:
-            radial-gradient(circle at 88% 18%, rgba(245, 158, 11, 0.22), transparent 36%),
-            radial-gradient(circle at 15% 85%, rgba(99, 102, 241, 0.18), transparent 40%),
-            linear-gradient(135deg, #0d2b24 0%, #134639 55%, #1a3a4a 100%);
-        color: #ffffff;
-        border-radius: 22px;
-        position: relative;
-        overflow: hidden;
-    }
-    .clinic-hero::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='%23ffffff' fill-opacity='0.045'%3E%3Cellipse cx='35' cy='45' rx='7' ry='5.5'/%3E%3Ccircle cx='26' cy='36' r='2.8'/%3E%3Ccircle cx='33' cy='32' r='2.8'/%3E%3Ccircle cx='41' cy='32' r='2.8'/%3E%3Ccircle cx='46' cy='37' r='2.8'/%3E%3Cellipse cx='102' cy='98' rx='7' ry='5.5'/%3E%3Ccircle cx='93' cy='89' r='2.8'/%3E%3Ccircle cx='100' cy='85' r='2.8'/%3E%3Ccircle cx='108' cy='85' r='2.8'/%3E%3Ccircle cx='113' cy='90' r='2.8'/%3E%3C/g%3E%3C/svg%3E");
-    }
-    .clinic-hero > * {
-        position: relative;
-        z-index: 1;
-    }
-    .hero-glass-card {
-        background: rgba(255, 255, 255, 0.98);
-        color: #1e293b;
-        border-radius: 18px;
-        border: 1px solid rgba(255, 255, 255, 0.65);
-        box-shadow: 0 22px 44px rgba(6, 22, 18, 0.28);
-    }
-    .mini-slot-pill {
-        border-radius: 10px;
-        padding: 0.45rem 0.65rem;
-        font-size: 0.78rem;
-        font-weight: 600;
-        border: 1px solid #e5e1d8;
-        background: #faf9f5;
-        color: #334155;
-        text-align: center;
-    }
-    .mini-slot-pill.active {
-        background: linear-gradient(135deg, #114b3c, #1d6b56);
-        border-color: #114b3c;
-        color: #ffffff;
-    }
-    .soft-tile-amber { background: #fff9ef; border: 1px solid #f7e3be; }
-    .soft-tile-sage { background: #f1faf6; border: 1px solid #cceadb; }
-    .soft-tile-indigo { background: #f4f5ff; border: 1px solid #dce0fc; }
-    .soft-tile-rose { background: #fff4f6; border: 1px solid #fad7de; }
-    .step-badge-warm {
-        width: 34px;
-        height: 34px;
-        border-radius: 999px;
-        background: linear-gradient(135deg, #114b3c 0%, #c27824 150%);
-        color: #ffffff;
-        font-weight: 700;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-    }
-    .subtle-pet-banner {
-        background:
-            linear-gradient(90deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.92) 65%, rgba(241, 250, 246, 0.96) 100%),
-            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23c27824' stroke-opacity='0.09' stroke-width='1.4'%3E%3Cpath d='M84 36c-4-4-11-4-15 0l-3 3-3-3c-4-4-11-4-15 0s-4 11 0 15l18 17 18-17c4-4 4-11 0-15z'/%3E%3Cellipse cx='32' cy='84' rx='6' ry='4.8'/%3E%3Ccircle cx='24' cy='76' r='2.4'/%3E%3Ccircle cx='30' cy='73' r='2.4'/%3E%3Ccircle cx='37' cy='73' r='2.4'/%3E%3Ccircle cx='42' cy='77' r='2.4'/%3E%3C/g%3E%3C/svg%3E");
-    }
-</style>
+@if (isAuthenticated)
+{
+    <section class="mb-4" id="roleWorkspaceBanner">
+        @if (isAdmin)
+        {
+            <div class="card p-4 border-0 shadow-sm" style="background:linear-gradient(135deg,#f8fafc 0%,#eef2ff 100%);">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <span class="badge rounded-pill px-3 py-1 mb-2" style="background:#fef3c7; color:#92400e; border:1px solid #fde68a;">Admin Çalışma Alanı</span>
+                        <h1 class="h4 fw-bold mb-1">Yönetim, Kadro ve Rapor Merkezi</h1>
+                        <p class="text-muted small mb-0">Hizmet/hekim yönetimi, ciro ve randevu raporları ile tüm klinik kayıtlarına doğrudan erişin.</p>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-primary btn-sm px-3" asp-controller="Admin" asp-action="Index">Kontrol Paneli</a>
+                        <a class="btn btn-outline-primary btn-sm px-3" asp-controller="Randevu" asp-action="Index">Tüm Randevular</a>
+                        <a class="btn btn-outline-secondary btn-sm px-3" asp-controller="Hayvan" asp-action="Index">Tüm Hastalar</a>
+                    </div>
+                </div>
+            </div>
+        }
+        else if (isVet)
+        {
+            <div class="card p-4 border-0 shadow-sm" style="background:linear-gradient(135deg,#f0fdf4 0%,#ecfeff 100%);">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <span class="badge rounded-pill px-3 py-1 mb-2" style="background:#cffafe; color:#155e75; border:1px solid #a5f3fc;">Veteriner Hekim Alanı</span>
+                        <h1 class="h4 fw-bold mb-1">Muayene Sırası ve Hasta Takibi</h1>
+                        <p class="text-muted small mb-0">Size atanan randevuları yönetin, muayene notu ekleyin ve evcil dostların aşı kayıtlarını inceleyin.</p>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-primary btn-sm px-3" asp-controller="Randevu" asp-action="Index">Randevularım & Muayene</a>
+                        <a class="btn btn-outline-primary btn-sm px-3" asp-controller="Hayvan" asp-action="Index">Hasta & Aşı Takibi</a>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="card p-4 border-0 shadow-sm" style="background:linear-gradient(135deg,#f1faf6 0%,#fff9ef 100%);">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <span class="badge rounded-pill px-3 py-1 mb-2" style="background:#dcfce7; color:#166534; border:1px solid #bbf7d0;">Üye Paneli</span>
+                        <h1 class="h4 fw-bold mb-1">Dostlarınız ve Randevularınız</h1>
+                        <p class="text-muted small mb-0">Evcil hayvan profillerinizi ve aşı takvimini görüntüleyin ya da yeni randevu oluşturun.</p>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-primary btn-sm px-3" asp-controller="Randevu" asp-action="Olustur">+ Yeni Randevu</a>
+                        <a class="btn btn-outline-primary btn-sm px-3" asp-controller="Hayvan" asp-action="Index">Evcil Hayvanlarım</a>
+                        <a class="btn btn-outline-secondary btn-sm px-3" asp-controller="Randevu" asp-action="Index">Randevularım</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </section>
 
-<!-- 1. Hero & Live Clinic Card -->
-<section class="clinic-hero p-4 p-lg-5 mb-4 shadow-sm">
-    <div class="row align-items-center g-4">
-        <div class="col-lg-7">
-            <span class="badge rounded-pill px-3 py-2 mb-3" style="background: rgba(245, 158, 11, 0.18); color: #fde68a; border: 1px solid rgba(253, 230, 138, 0.35);">
-                PatiDost Klinik • Dost Odaklı Randevu & Sağlık Takibi
-            </span>
-            <h1 class="display-5 fw-bold lh-sm mb-3">
-                Sevimli dostlarınız için sıcak, düzenli ve hızlı klinik deneyimi
-            </h1>
-            <p class="fs-6 mb-4 col-lg-11" style="color: rgba(255,255,255,0.82);">
-                Hekimlerin müsaitlik saatlerine göre çakışmasız randevu oluşturun, evcil dostunuzun muayene ve aşı geçmişini
-                güvenle takip edin, kliniğimize tek tıkla ulaşın.
-            </p>
-            <div class="d-flex flex-wrap gap-2">
-                <a class="btn btn-warning text-dark fw-semibold px-4 py-2" asp-controller="Randevu" asp-action="Olustur">
-                    + Randevu Oluştur
-                </a>
-                @if (!(User.Identity?.IsAuthenticated ?? false))
-                {
-                    <a class="btn btn-outline-light px-4 py-2" asp-controller="Hesap" asp-action="Giris">
-                        Giriş Yap
-                    </a>
-                }
-                <a class="btn btn-light fw-semibold px-3 py-2" style="color:#0d2b24;" href="tel:+905424951621">
-                    Ara: 0542 495 16 21
-                </a>
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header bg-white fw-bold py-3">Klinik Hizmetleri</div>
+                <div class="list-group list-group-flush">
+                    @foreach (var h in hizmetler)
+                    {
+                        <div class="list-group-item py-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold">@h.Ad</div>
+                                @if (!string.IsNullOrWhiteSpace(h.Aciklama))
+                                {
+                                    <div class="small text-muted">@h.Aciklama</div>
+                                }
+                            </div>
+                            <span class="badge bg-light text-dark border">@h.SureDakika dk</span>
+                        </div>
+                    }
+                </div>
             </div>
         </div>
-
-        <div class="col-lg-5">
-            <div class="hero-glass-card p-4">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="small fw-bold text-uppercase" style="color:#114b3c;">Klinik Durumu</span>
-                    <span class="badge @(klinikAcikMi ? "bg-success-subtle text-success border border-success-subtle" : "bg-secondary-subtle text-secondary border") px-3 py-2">
-                        @(klinikAcikMi ? "Şu an açık" : "Şu an kapalı")
-                    </span>
-                </div>
-
-                <h5 class="fw-bold mb-1">@klinikAdi</h5>
-                <p class="small text-muted mb-3">@adresMetni</p>
-
-                <div class="p-3 rounded-3 mb-3" style="background:#faf9f5; border:1px solid #ece8df;">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="small fw-semibold text-dark">Örnek Randevu Saatleri</span>
-                        <span class="small text-muted">@hizmetler.Count hizmet</span>
-                    </div>
-                    <div class="row g-2">
-                        <div class="col-4"><div class="mini-slot-pill">09:30</div></div>
-                        <div class="col-4"><div class="mini-slot-pill active">11:00</div></div>
-                        <div class="col-4"><div class="mini-slot-pill">15:00</div></div>
-                    </div>
-                </div>
-
-                <div class="d-flex flex-wrap gap-2">
-                    <a href="@haritaUrl" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary flex-fill">
-                        Yol Tarifi
-                    </a>
-                    <a href="tel:+905424951621" class="btn btn-sm btn-primary flex-fill">
-                        0542 495 16 21
-                    </a>
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header bg-white fw-bold py-3">Veteriner Hekimlerimiz</div>
+                <div class="list-group list-group-flush">
+                    @foreach (var v in veterinerler)
+                    {
+                        <div class="list-group-item py-3">
+                            <div class="fw-semibold">@v.AdSoyad</div>
+                            <div class="small text-muted">@v.UzmanlikAlani • @v.Klinik?.Ad</div>
+                        </div>
+                    }
                 </div>
             </div>
         </div>
     </div>
-</section>
+}
+else
+{
+    <section class="hero-card p-4 p-lg-5 mb-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="badge rounded-pill px-3 py-2 mb-3" style="background:rgba(255,255,255,.14); color:#ecfdf5; border:1px solid rgba(255,255,255,.2);">
+                    PatiDost Klinik • Dost Odaklı Randevu & Sağlık Takibi
+                </span>
+                <h1 class="display-6 fw-bold text-white mb-3">Sevimli dostlarınız için sıcak, düzenli ve hızlı klinik deneyimi</h1>
+                <p class="text-white-50 mb-4">
+                    Hekimlerin müsaitlik saatlerine göre çakışmasız randevu oluşturun, evcil dostunuzun muayene ve aşı geçmişini güvenle takip edin, kliniğimize tek tıkla ulaşın.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-warning fw-semibold px-4" asp-controller="Randevu" asp-action="Olustur">+ Randevu Oluştur</a>
+                    <a class="btn btn-outline-light px-4" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
+                    <a href="tel:+905424951621" class="btn btn-outline-light px-3">Ara: 0542 495 16 21</a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="bg-white text-dark rounded-4 p-4 shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small text-uppercase fw-bold text-muted">Klinik Durumu</span>
+                        <span class="badge rounded-pill px-3 py-1" style="background:#dcfce7; color:#166534;">Şu an açık</span>
+                    </div>
+                    <div class="fw-bold fs-5">PatiDost Veteriner Kliniği</div>
+                    <div class="small text-muted mb-3">Serdivan / Sakarya</div>
+                    <div class="d-flex justify-content-between align-items-center small text-muted mb-2">
+                        <span>Örnek Randevu Saatleri</span>
+                        <span>@hizmetler.Count hizmet</span>
+                    </div>
+                    <div class="row g-2 mb-3 text-center">
+                        <div class="col-4"><div class="py-2 rounded-3 border small fw-semibold">09:30</div></div>
+                        <div class="col-4"><div class="py-2 rounded-3 text-white small fw-semibold" style="background:#114b3c;">11:00</div></div>
+                        <div class="col-4"><div class="py-2 rounded-3 border small fw-semibold">15:00</div></div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="#konum-saatler" class="btn btn-outline-secondary btn-sm w-50">Yol Tarifi</a>
+                        <a href="tel:+905424951621" class="btn btn-success btn-sm w-50" style="background:#114b3c; border-color:#114b3c;">0542 495 16 21</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
-<!-- 2. Hakkımızda & Özellikler -->
-<section id="hakkimizda" class="mb-4">
-    <div class="card subtle-pet-banner p-4 mb-4">
+    <section id="hakkimizda" class="card p-4 mb-4">
         <div class="row align-items-center g-3">
             <div class="col-lg-8">
-                <span class="badge rounded-pill px-3 py-2 mb-2" style="background:#fef3c7; color:#92400e; border:1px solid #fde68a;">Hakkımızda</span>
-                <h2 class="h4 fw-bold mb-2">@klinikAdi Hakkında</h2>
+                <span class="badge rounded-pill px-3 py-1 mb-2" style="background:#fff9ef; color:#92400e; border:1px solid #f7e3be;">Hakkımızda</span>
+                <h2 class="h4 fw-bold mb-2">PatiDost Veteriner Kliniği Hakkında</h2>
                 <p class="text-muted small mb-0">
-                    Koruyucu hekimlik, düzenli aşı takibi, genel muayene ve klinik randevu planlamasını tek bir düzenli
-                    akışta birleştiriyoruz. Kedi, köpek ve diğer evcil dostlarımız için sakin, şeffaf ve özenli bir
-                    bakım süreci sunuyoruz.
+                    Koruyucu hekimlik, düzenli aşı takibi, genel muayene ve klinik randevu planlamasını tek bir düzenli akışta birleştiriyoruz. Kedi, köpek ve diğer evcil dostlarımız için sakin, şeffaf ve özenli bir bakım süreci sunuyoruz.
                 </p>
             </div>
             <div class="col-lg-4">
                 <div class="row g-2 text-center">
                     <div class="col-6">
-                        <div class="p-3 rounded-3 border bg-white">
-                            <div class="fw-bold fs-5" style="color:#114b3c;">@veterinerler.Count</div>
+                        <div class="p-3 rounded-3 border bg-light">
+                            <div class="fs-4 fw-bold" style="color:#114b3c;">@veterinerler.Count</div>
                             <div class="small text-muted">Uzman Hekim</div>
                         </div>
                     </div>
                     <div class="col-6">
-                        <div class="p-3 rounded-3 border bg-white">
-                            <div class="fw-bold fs-5" style="color:#c27824;">@hizmetler.Count</div>
+                        <div class="p-3 rounded-3 border bg-light">
+                            <div class="fs-4 fw-bold" style="color:#114b3c;">@hizmetler.Count</div>
                             <div class="small text-muted">Klinik Hizmeti</div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 
-    <div class="mb-3">
-        <h2 class="h4 fw-bold mb-1">Klinik panelinde neler var?</h2>
-        <p class="text-muted small mb-0">Hasta sahipleri ve klinik ekibi için düzenli, sade ve hızlı deneyim.</p>
-    </div>
-    <div class="row g-3">
-        <div class="col-sm-6 col-xl-3">
-            <div class="p-4 rounded-4 h-100 soft-tile-amber">
-                <div class="fw-bold mb-1">Tek dokunuşla arama</div>
-                <p class="small text-muted mb-0">
-                    Danışma ve acil durumlarda <strong>0542 495 16 21</strong> hattına ve yol tarifine anında ulaşın.
-                </p>
-            </div>
-        </div>
-        <div class="col-sm-6 col-xl-3">
-            <div class="p-4 rounded-4 h-100 soft-tile-sage">
-                <div class="fw-bold mb-1">Çakışmasız randevu</div>
-                <p class="small text-muted mb-0">
-                    Hekim müsaitlik saatleri ve hizmet süresine göre uygun randevu saatini kolayca seçin.
-                </p>
-            </div>
-        </div>
-        <div class="col-sm-6 col-xl-3">
-            <div class="p-4 rounded-4 h-100 soft-tile-indigo">
-                <div class="fw-bold mb-1">Hasta & aşı takibi</div>
-                <p class="small text-muted mb-0">
-                    Evcil hayvan kayıtlarını, aşı geçmişini ve klinik muayene notlarını tek yerde tutun.
-                </p>
-            </div>
-        </div>
-        <div class="col-sm-6 col-xl-3">
-            <div class="p-4 rounded-4 h-100 soft-tile-rose">
-                <div class="fw-bold mb-1">Güncel çalışma saatleri</div>
-                <p class="small text-muted mb-0">
-                    Hafta içi, cumartesi ve pazar nöbet saatlerine göre kliniğin açık/kapalı durumunu görün.
-                </p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- 3. Flow Diagram -->
-<section class="mb-4">
-    <div class="card p-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div>
-                <h2 class="h4 fw-bold mb-1">Randevu ve Hasta Akış Diyagramı</h2>
-                <p class="text-muted small mb-0">Talep oluşturmadan muayene ve aşı kaydına kadar adım adım süreç.</p>
-            </div>
-            <span class="badge rounded-pill px-3 py-2" style="background:#f1faf6; color:#114b3c; border:1px solid #cceadb;">3 Adımlı Akış</span>
-        </div>
-
-        <div class="row g-3">
-            <div class="col-md-4">
-                <div class="p-3 rounded-4 h-100 border" style="background:#faf9f5;">
-                    <div class="d-flex align-items-center gap-2 mb-2">
-                        <span class="step-badge-warm">1</span>
-                        <span class="fw-bold">Hizmet, Hekim & Saat</span>
-                    </div>
-                    <p class="small text-muted mb-2">
-                        Evcil dostunuzu ve klinik hizmetini seçip müsait zaman diliminde randevu oluşturun.
-                    </p>
-                    <span class="badge bg-white text-dark border">Adım 1 • Randevu</span>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="p-3 rounded-4 h-100 border" style="background:#faf9f5;">
-                    <div class="d-flex align-items-center gap-2 mb-2">
-                        <span class="step-badge-warm">2</span>
-                        <span class="fw-bold">Onay & Klinik Muayene</span>
-                    </div>
-                    <p class="small text-muted mb-2">
-                        Randevu durumu hasta akışında izlenir; veteriner hekim muayene ve tedavi sürecini yönetir.
-                    </p>
-                    <span class="badge bg-white text-dark border">Adım 2 • Muayene</span>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="p-3 rounded-4 h-100 border" style="background:#faf9f5;">
-                    <div class="d-flex align-items-center gap-2 mb-2">
-                        <span class="step-badge-warm">3</span>
-                        <span class="fw-bold">Aşı Kartı & Takip</span>
-                    </div>
-                    <p class="small text-muted mb-2">
-                        Tamamlanan işlemler ve aşı kayıtları hasta profiline işlenir; sonraki kontroller planlanır.
-                    </p>
-                    <span class="badge bg-white text-dark border">Adım 3 • Kayıt</span>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- 4. Hizmetler & Veteriner Hekimler -->
-<section id="hizmetler" class="mb-4">
-    <div class="row g-4">
+    <section id="hizmetler" class="row g-4 mb-4">
         <div class="col-lg-7">
             <div class="card h-100">
-                <div class="card-header fw-bold py-3 d-flex justify-content-between align-items-center">
-                    <span>Klinik Hizmetleri</span>
-                    <span class="badge bg-light text-dark border">@hizmetler.Count Hizmet</span>
-                </div>
-                <div class="card-body p-0">
-                    @if (hizmetler.Count == 0)
+                <div class="card-header bg-white fw-bold py-3">Klinik Hizmetleri</div>
+                <div class="list-group list-group-flush">
+                    @foreach (var h in hizmetler)
                     {
-                        <div class="text-center text-muted py-4">Henüz hizmet kaydı bulunmuyor.</div>
-                    }
-                    else
-                    {
-                        <div class="list-group list-group-flush">
-                            @foreach (var h in hizmetler)
-                            {
-                                <div class="list-group-item d-flex justify-content-between align-items-start py-3 px-4">
-                                    <div class="me-3">
-                                        <div class="fw-semibold">@h.Ad</div>
-                                        @if (!string.IsNullOrWhiteSpace(h.Aciklama))
-                                        {
-                                            <div class="small text-muted mt-1">@h.Aciklama</div>
-                                        }
-                                        <div class="small text-secondary mt-1">@h.Klinik?.Ad</div>
-                                    </div>
-                                    <span class="badge bg-light text-dark border px-2 py-2">@h.SureDakika dk</span>
-                                </div>
-                            }
+                        <div class="list-group-item py-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold">@h.Ad</div>
+                                @if (!string.IsNullOrWhiteSpace(h.Aciklama))
+                                {
+                                    <div class="small text-muted">@h.Aciklama</div>
+                                }
+                                <div class="small text-secondary">@h.Klinik?.Ad</div>
+                            </div>
+                            <span class="badge bg-light text-dark border">@h.SureDakika dk</span>
                         </div>
                     }
                 </div>
             </div>
         </div>
-
         <div class="col-lg-5">
             <div class="card h-100">
-                <div class="card-header fw-bold py-3 d-flex justify-content-between align-items-center">
-                    <span>Veteriner Hekimlerimiz</span>
-                    <span class="badge bg-light text-dark border">@veterinerler.Count Hekim</span>
-                </div>
-                @if (veterinerler.Count == 0)
-                {
-                    <div class="card-body text-center text-muted py-4">Henüz hekim kaydı bulunmuyor.</div>
-                }
-                else
-                {
-                    <ul class="list-group list-group-flush">
-                        @foreach (var v in veterinerler)
-                        {
-                            <li class="list-group-item py-3 px-4">
-                                <div class="fw-semibold">@v.AdSoyad</div>
-                                <div class="small text-muted mt-1">@v.UzmanlikAlani</div>
-                                <div class="small text-secondary">@v.Klinik?.Ad</div>
-                            </li>
-                        }
-                    </ul>
-                }
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- 5. Konum, Saatler & İletişim -->
-<section id="konum-saatler" class="mb-4">
-    <div id="iletisim" class="row g-4">
-        <div class="col-lg-6">
-            <div class="card h-100">
-                <div class="card-header fw-bold py-3">İletişim ve Konum Bilgileri</div>
-                <div class="card-body p-4">
-                    @if (klinikler.Count > 0)
+                <div class="card-header bg-white fw-bold py-3">Veteriner Hekimlerimiz</div>
+                <div class="list-group list-group-flush">
+                    @foreach (var v in veterinerler)
                     {
-                        <div class="mb-3">
-                            @foreach (var k in klinikler)
-                            {
-                                var kAdres = !string.IsNullOrWhiteSpace(k.Adres) ? k.Adres : adresMetni;
-                                var kHarita = $"https://www.google.com/maps/search/?api=1&query={Uri.EscapeDataString(kAdres)}";
-                                <div class="border rounded-3 p-3 mb-2" style="background:#faf9f5;">
-                                    <div class="fw-semibold">@k.Ad</div>
-                                    <div class="small text-muted mt-1">@kAdres</div>
-                                    @if (!string.IsNullOrWhiteSpace(k.CalismaSaatleri))
-                                    {
-                                        <div class="small text-secondary mt-1">Kayıtlı Saat: @k.CalismaSaatleri</div>
-                                    }
-                                    <div class="mt-2">
-                                        <a href="@kHarita" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">
-                                            Haritada Aç / Yol Tarifi
-                                        </a>
-                                    </div>
-                                </div>
-                            }
+                        <div class="list-group-item py-3">
+                            <div class="fw-semibold">@v.AdSoyad</div>
+                            <div class="small text-muted mt-1">@v.UzmanlikAlani</div>
+                            <div class="small text-secondary">@v.Klinik?.Ad</div>
                         </div>
                     }
-                    else
-                    {
-                        <p class="text-muted small mb-2"><strong>Adres:</strong> @adresMetni</p>
-                        <a href="@haritaUrl" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary mb-3">
-                            Haritada Aç / Yol Tarifi
-                        </a>
-                    }
-
-                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-3 border-top">
-                        <div>
-                            <div class="small text-muted">Randevu & Danışma Hattı</div>
-                            <a href="tel:+905424951621" class="fw-bold text-decoration-none fs-6" style="color:#114b3c;">0542 495 16 21</a>
-                        </div>
-                        <a class="btn btn-sm btn-primary px-3" asp-controller="Randevu" asp-action="Olustur">Online Randevu</a>
-                    </div>
                 </div>
             </div>
         </div>
+    </section>
 
+    <section id="konum-saatler" class="row g-4 mb-4">
         <div class="col-lg-6">
-            <div class="card h-100">
-                <div class="card-header fw-bold py-3">Çalışma Saatleri</div>
-                <div class="card-body p-4">
-                    <ul class="list-group list-group-flush mb-3">
-                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                            <span class="fw-semibold">Pazartesi – Cuma</span>
-                            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">09:00 – 19:00</span>
-                        </li>
-                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                            <span class="fw-semibold">Cumartesi</span>
-                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">09:30 – 17:00</span>
-                        </li>
-                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                            <span class="fw-semibold">Pazar (Nöbet / Randevulu)</span>
-                            <span class="badge bg-warning-subtle text-dark border border-warning-subtle px-3 py-2">10:00 – 15:00</span>
-                        </li>
-                    </ul>
-                    <div class="small text-muted">
-                        Acil durumlarda randevu öncesi <strong>0542 495 16 21</strong> numarasından hekim müsaitliğini teyit edebilirsiniz.
-                    </div>
+            <div class="card p-4 h-100">
+                <h2 class="h5 fw-bold mb-2">İletişim ve Konum Bilgileri</h2>
+                <div class="fw-semibold">PatiDost Veteriner Kliniği</div>
+                <div class="small text-muted mb-2">Serdivan / Sakarya</div>
+                <div class="small text-muted mb-3">Kayıtlı Saat: 09:00 - 18:00</div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="https://maps.google.com/?q=Serdivan+Sakarya" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm">Haritada Aç / Yol Tarifi</a>
+                    <a href="tel:+905424951621" class="btn btn-primary btn-sm">0542 495 16 21</a>
                 </div>
             </div>
         </div>
-    </div>
-</section>
+        <div class="col-lg-6">
+            <div class="card p-4 h-100">
+                <h2 class="h5 fw-bold mb-3">Çalışma Saatleri</h2>
+                <div class="d-flex justify-content-between small py-2 border-bottom">
+                    <span>Pazartesi – Cuma</span>
+                    <span class="badge bg-success-subtle text-success border">09:00 – 19:00</span>
+                </div>
+                <div class="d-flex justify-content-between small py-2 border-bottom">
+                    <span>Cumartesi</span>
+                    <span class="badge bg-info-subtle text-info-emphasis border">09:30 – 17:00</span>
+                </div>
+                <div class="d-flex justify-content-between small py-2">
+                    <span>Pazar (Nöbet / Randevulu)</span>
+                    <span class="badge bg-warning-subtle text-warning-emphasis border">10:00 – 15:00</span>
+                </div>
+            </div>
+        </div>
+    </section>
 
-<!-- 5b. Hızlı Randevu & Danışma -->
-<section class="mb-4">
-    <div class="card p-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div>
-                <h2 class="h5 fw-bold mb-1">Hızlı Randevu Ön Bilgisi</h2>
-                <p class="text-muted small mb-0">Bilgilerinizi doldurup randevu ekranına geçebilir veya <strong>0542 495 16 21</strong> hattını arayabilirsiniz.</p>
+    <section id="iletisim" class="mb-4">
+        <div class="card p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h2 class="h5 fw-bold mb-1">Hızlı Randevu Ön Bilgisi</h2>
+                    <p class="text-muted small mb-0">Bilgilerinizi doldurup randevu ekranına geçebilir veya <strong>0542 495 16 21</strong> hattını arayabilirsiniz.</p>
+                </div>
+                <a href="tel:+905424951621" class="btn btn-sm btn-outline-primary px-3">Ara: 0542 495 16 21</a>
             </div>
-            <a href="tel:+905424951621" class="btn btn-sm btn-outline-primary px-3">Ara: 0542 495 16 21</a>
+            <form asp-controller="Randevu" asp-action="Olustur" method="get" class="row g-2">
+                <div class="col-sm-6 col-lg-3">
+                    <input type="text" class="form-control form-control-sm" placeholder="Adınız Soyadınız" />
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <input type="tel" class="form-control form-control-sm" placeholder="Telefon (0542...)" />
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <select class="form-select form-select-sm">
+                        <option selected>Kedi</option>
+                        <option>Köpek</option>
+                        <option>Kuş / Küçük Dost</option>
+                    </select>
+                </div>
+                <div class="col-sm-6 col-lg-3 d-flex gap-2">
+                    <input type="text" class="form-control form-control-sm" placeholder="Kısa not" />
+                    <button type="submit" class="btn btn-primary btn-sm px-3 text-nowrap">Devam →</button>
+                </div>
+            </form>
         </div>
-        <form asp-controller="Randevu" asp-action="Olustur" method="get" class="row g-2">
-            <div class="col-sm-6 col-lg-3">
-                <input type="text" class="form-control form-control-sm" placeholder="Adınız Soyadınız" />
-            </div>
-            <div class="col-sm-6 col-lg-3">
-                <input type="tel" class="form-control form-control-sm" placeholder="Telefon (0542...)" />
-            </div>
-            <div class="col-sm-6 col-lg-3">
-                <select class="form-select form-select-sm">
-                    <option selected>Kedi</option>
-                    <option>Köpek</option>
-                    <option>Kuş / Küçük Dost</option>
-                </select>
-            </div>
-            <div class="col-sm-6 col-lg-3 d-flex gap-2">
-                <input type="text" class="form-control form-control-sm" placeholder="Kısa not" />
-                <button type="submit" class="btn btn-primary btn-sm px-3 text-nowrap">Devam →</button>
-            </div>
-        </form>
-    </div>
-</section>
+    </section>
 
-<!-- 6. Sık Sorulan Sorular -->
-<section id="sss" class="mb-2">
-    <div class="card">
-        <div class="card-header fw-bold py-3">Sık Sorulan Sorular</div>
-        <div class="card-body px-4">
-            <div class="accordion accordion-flush" id="faqAccordion">
-                <div class="accordion-item">
-                    <h2 class="accordion-header">
-                        <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
-                            Randevu almadan önce üye olmam gerekiyor mu?
-                        </button>
-                    </h2>
-                    <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
-                        <div class="accordion-body text-muted small">
-                            Klinik hizmetlerini ve hekimleri giriş yapmadan inceleyebilirsiniz. Randevu oluşturmak ve dostunuzun sağlık kayıtlarını saklamak için giriş yapmanız yeterlidir.
-                        </div>
+    <section id="sss" class="card p-4 mb-4">
+        <h2 class="h5 fw-bold mb-3">Sık Sorulan Sorular</h2>
+        <div class="accordion" id="faqAccordion">
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                        Randevu almadan önce üye olmam gerekiyor mu?
+                    </button>
+                </h2>
+                <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body text-muted small">
+                        Evcil dostunuzun sağlık ve aşı geçmişini düzenli takip edebilmek için üye girişi yapmanız önerilir.
                     </div>
                 </div>
-                <div class="accordion-item">
-                    <h2 class="accordion-header">
-                        <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
-                            Aynı saat diliminde çakışan randevu oluşur mu?
-                        </button>
-                    </h2>
-                    <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
-                        <div class="accordion-body text-muted small">
-                            Hayır. Sistem, hekimin çalışma/müsaitlik saatleri ve seçilen hizmet süresine göre uygun zaman dilimlerini kontrol ederek çakışmayı engeller.
-                        </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                        Aynı saat diliminde çakışan randevu oluşur mu?
+                    </button>
+                </h2>
+                <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body text-muted small">
+                        Hayır, sistem hekim müsaitlik saatlerini ve mevcut randevu aralıklarını kontrol ederek çakışmayı engeller.
                     </div>
                 </div>
-                <div class="accordion-item">
-                    <h2 class="accordion-header">
-                        <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
-                            Acil durumlarda nasıl ulaşabilirim?
-                        </button>
-                    </h2>
-                    <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
-                        <div class="accordion-body text-muted small">
-                            <strong>0542 495 16 21</strong> numarasını arayabilir veya iletişim kartındaki yol tarifi bağlantısıyla kliniğimize ulaşabilirsiniz.
-                        </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                        Acil durumlarda nasıl ulaşabilirim?
+                    </button>
+                </h2>
+                <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body text-muted small">
+                        <strong>0542 495 16 21</strong> numarasını arayabilir veya konum kartındaki yol tarifi bağlantısıyla kliniğimize ulaşabilirsiniz.
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-</section>
+    </section>
+}
