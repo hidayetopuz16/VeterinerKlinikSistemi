@@ -1,9 +1,22 @@
 @{
-    ViewData["Title"] = "Erişim Engellendi";
+    ViewData["Title"] = "Yetkisiz Erişim";
 }
 
-<div class="alert alert-danger shadow-sm">
-    <h4 class="alert-heading">Yetkisiz Erişim</h4>
-    <p>Bu kaynağa erişim yetkiniz bulunmuyor veya bu kayıt size ait değil.</p>
-    <a class="btn btn-dark btn-sm" asp-controller="Home" asp-action="Index">Ana Sayfaya Dön</a>
+<div class="row justify-content-center py-4">
+    <div class="col-lg-7">
+        <div class="card p-4 p-lg-5 text-center">
+            <span class="badge rounded-pill px-3 py-2 mb-3 mx-auto" style="background:#fff4f6; color:#9f1239; border:1px solid #fad7de;">
+                Erişim Kısıtlı
+            </span>
+            <h1 class="h3 fw-bold mb-2">Bu bölüme erişim yetkiniz bulunmuyor</h1>
+            <p class="text-muted small mb-4">
+                Görüntülemek istediğiniz sayfa farklı bir kullanıcı rolü gerektirebilir. Farklı bir hesapla giriş yapabilir,
+                ana sayfaya dönebilir veya destek için <strong>0542 495 16 21</strong> hattını arayabilirsiniz.
+            </p>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                <a class="btn btn-primary px-4" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
+                <a class="btn btn-outline-primary px-4" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+            </div>
+        </div>
+    </div>
 </div>

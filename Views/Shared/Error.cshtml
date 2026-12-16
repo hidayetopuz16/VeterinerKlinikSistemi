@@ -1,25 +1,29 @@
-﻿@model ErrorViewModel
+@model ErrorViewModel
 @{
-    ViewData["Title"] = "Error";
+    ViewData["Title"] = "Sistem Bilgilendirmesi";
 }
 
-<h1 class="text-danger">Error.</h1>
-<h2 class="text-danger">An error occurred while processing your request.</h2>
-
-@if (Model.ShowRequestId)
-{
-    <p>
-        <strong>Request ID:</strong> <code>@Model.RequestId</code>
-    </p>
-}
-
-<h3>Development Mode</h3>
-<p>
-    Swapping to <strong>Development</strong> environment will display more detailed information about the error that occurred.
-</p>
-<p>
-    <strong>The Development environment shouldn't be enabled for deployed applications.</strong>
-    It can result in displaying sensitive information from exceptions to end users.
-    For local debugging, enable the <strong>Development</strong> environment by setting the <strong>ASPNETCORE_ENVIRONMENT</strong> environment variable to <strong>Development</strong>
-    and restarting the app.
-</p>
+<div class="row justify-content-center py-4">
+    <div class="col-lg-7">
+        <div class="card p-4 p-lg-5 text-center">
+            <span class="badge rounded-pill px-3 py-2 mb-3 mx-auto" style="background:#fff9ef; color:#92400e; border:1px solid #f7e3be;">
+                Durum Bildirimi
+            </span>
+            <h1 class="h3 fw-bold mb-2">İşlem sırasında beklenmeyen bir durum oluştu</h1>
+            <p class="text-muted small mb-4">
+                Sunucu kısa süreli yoğunluk yaşıyor veya sayfa güncelleniyor olabilir. Ana sayfaya dönebilir, randevu ekranını
+                yeniden açabilir ya da doğrudan <strong>0542 495 16 21</strong> hattından bize ulaşabilirsiniz.
+            </p>
+            @if (Model.ShowRequestId)
+            {
+                <div class="small text-muted mb-4">
+                    Talep Kodu: <code>@Model.RequestId</code>
+                </div>
+            }
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                <a class="btn btn-primary px-4" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                <a class="btn btn-outline-primary px-4" href="tel:+905424951621">0542 495 16 21</a>
+            </div>
+        </div>
+    </div>
+</div>

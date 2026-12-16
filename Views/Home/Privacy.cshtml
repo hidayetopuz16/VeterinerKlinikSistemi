@@ -1,6 +1,62 @@
-﻿@{
-    ViewData["Title"] = "Privacy Policy";
+@{
+    ViewData["Title"] = "KVKK ve Gizlilik Politikası";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<section class="card p-4 p-lg-5 mb-4">
+    <span class="badge rounded-pill px-3 py-2 mb-2 align-self-start" style="background:#f1faf6; color:#114b3c; border:1px solid #cceadb;">
+        KVKK & Veri Güvenliği
+    </span>
+    <h1 class="h3 fw-bold mb-2">Kişisel Verilerin Korunması ve Gizlilik Aydınlatma Metni</h1>
+    <p class="text-muted small mb-0">
+        PatiDost Klinik olarak hasta sahiplerimizin ve evcil dostlarımızın kayıtlı bilgilerini 6698 sayılı Kişisel Verilerin
+        Korunması Kanunu (KVKK) kapsamında özenle ve güvenli şekilde işliyoruz.
+    </p>
+</section>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header fw-bold py-3">1. İşlenen Veriler ve Amaçları</div>
+            <div class="card-body small text-muted">
+                <p>
+                    Randevu planlama, veteriner hekim müsaitlik kontrolü, muayene/aşı takibi ve klinik iletişim süreçlerinin
+                    yürütülmesi amacıyla ad-soyad, iletişim bilgileri, hesap bilgileri ve evcil hayvan sağlık/aşı kayıtları işlenir.
+                </p>
+                <p class="mb-0">
+                    Veriler yalnızca klinik hizmetlerinin sunulması, yasal yükümlülüklerin yerine getirilmesi ve talep ettiğiniz
+                    randevu bilgilendirmeleri için kullanılır.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header fw-bold py-3">2. Saklama, Güvenlik ve Haklarınız</div>
+            <div class="card-body small text-muted">
+                <p>
+                    Kayıtlar yetkisiz erişime karşı korunur, ilgili mevzuatta öngörülen veya hizmet amacının gerektirdiği süre
+                    boyunca saklanır; amacı sona eren veriler periyodik olarak silinir, yok edilir veya anonimleştirilir.
+                </p>
+                <p class="mb-0">
+                    KVKK kapsamındaki bilgi talepleriniz ve randevu/iletişim sorularınız için
+                    <a href="tel:+905424951621" class="fw-semibold text-decoration-none" style="color:#114b3c;">0542 495 16 21</a>
+                    numaralı hattımızdan bizimle iletişime geçebilirsiniz.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <div class="fw-bold">İletişim ve Randevu Desteği</div>
+            <div class="small text-muted">Pzt–Cum 09:00–19:00 • Cumartesi 09:30–17:00 • Pazar 10:00–15:00 • Tel: 0542 495 16 21</div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-primary btn-sm" asp-controller="Home" asp-action="Index">Ana Sayfaya Dön</a>
+            <a class="btn btn-primary btn-sm" asp-controller="Randevu" asp-action="Olustur">Randevu Oluştur</a>
+        </div>
+    </div>
+</div>

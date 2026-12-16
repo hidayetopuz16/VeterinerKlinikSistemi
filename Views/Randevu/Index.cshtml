@@ -1,3 +1,53 @@
+
+<div class="card p-3 mb-3" id="randevuFilterBar">
+    <div class="row g-2 align-items-center">
+        <div class="col-md-6">
+            <input type="text" id="randevuArama" class="form-control form-control-sm" placeholder="Dost adı, sahip, veteriner veya hizmet ara..." />
+        </div>
+        <div class="col-md-4">
+            <select id="randevuDurumFiltre" class="form-select form-select-sm">
+                <option value="">Tüm Durumlar</option>
+                <option value="Beklemede">Beklemede</option>
+                <option value="Onaylandi">Onaylandı</option>
+                <option value="Tamamlandi">Tamamlandı</option>
+                <option value="Reddedildi">Reddedildi</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="button" id="randevuFiltreTemizle" class="btn btn-sm btn-outline-secondary">Temizle</button>
+        </div>
+    </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const arama = document.getElementById("randevuArama");
+    const durum = document.getElementById("randevuDurumFiltre");
+    const temizle = document.getElementById("randevuFiltreTemizle");
+    if (!arama || !durum) return;
+
+    function uygula() {
+        const q = arama.value.trim().toLowerCase();
+        const d = durum.value.trim().toLowerCase();
+        document.querySelectorAll("table tbody tr, .randevu-kart-item").forEach(el => {
+            const text = el.textContent.toLowerCase();
+            const okQ = !q || text.includes(q);
+            const okD = !d || text.includes(d);
+            el.style.display = (okQ && okD) ? "" : "none";
+        });
+    }
+
+    arama.addEventListener("input", uygula);
+    durum.addEventListener("change", uygula);
+    if (temizle) {
+        temizle.addEventListener("click", function () {
+            arama.value = "";
+            durum.value = "";
+            uygula();
+        });
+    }
+});
+</script>
+
 @using VetKlinik.Web.Models.Entities
 @model IEnumerable<Randevu>
 @{

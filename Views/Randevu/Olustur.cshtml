@@ -42,3 +42,37 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }
+
+
+<div class="card mb-4 p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="h5 fw-bold mb-1">Hızlı Randevu Planlayıcı</h2>
+            <p class="text-muted small mb-0">Tarihi seçtikten sonra aşağıdaki saatlerden birine tıklayarak başlangıç saatini anında ayarlayabilirsiniz.</p>
+        </div>
+        <span class="badge rounded-pill px-3 py-2" style="background:#f1faf6; color:#114b3c; border:1px solid #cceadb;">Çakışmasız Kontrol Aktif</span>
+    </div>
+    <div class="d-flex flex-wrap gap-2" id="quickSlotButtons">
+        @foreach (var slot in new[] { "09:30", "10:30", "11:30", "13:30", "14:30", "15:30", "16:30", "17:30" })
+        {
+            <button type="button" class="btn btn-sm btn-outline-primary quick-slot-btn" data-slot="@slot">@slot</button>
+        }
+    </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const dtInput = document.querySelector("input[type="datetime-local"][name*="BaslangicZamani"]") || document.querySelector("input[type="datetime-local"]");
+    document.querySelectorAll(".quick-slot-btn").forEach(btn => {
+        btn.addEventListener("click", function () {
+            document.querySelectorAll(".quick-slot-btn").forEach(b => b.classList.remove("active"));
+            this.classList.add("active");
+            if (!dtInput) return;
+            const slot = this.getAttribute("data-slot");
+            const cur = dtInput.value || new Date(Date.now() + 86400000).toISOString().slice(0, 16);
+            const datePart = cur.includes("T") ? cur.split("T")[0] : new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+            dtInput.value = `${datePart}T${slot}`;
+            dtInput.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+    });
+});
+</script>

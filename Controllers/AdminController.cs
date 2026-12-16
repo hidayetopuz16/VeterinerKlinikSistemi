@@ -191,4 +191,63 @@ public class AdminController : Controller
         TempData["Mesaj"] = "Hekim müsaitlik saati eklendi.";
         return RedirectToAction(nameof(Index));
     }
+
+    [HttpGet]
+    public async Task<IActionResult> RaporCsvIndir(DateTime? baslangic = null, DateTime? bitis = null)
+    {
+        var rapor = await _klinikServisi.HizmetCiroRaporuGetirAsync(baslangic, bitis?.Date.AddDays(1).AddTicks(-1));
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine("Hizmet,Klinik,AktifRandevu,OnayliTamamlanan,ToplamCiro");
+        foreach (var item in rapor)
+        {
+            string hAdi = item.HizmetAdi.Replace("\"", "\"\"");
+            string kAdi = item.KlinikAdi.Replace("\"", "\"\"");
+            sb.AppendLine($"\"{hAdi}\",\"{kAdi}\",{item.ToplamRandevuSayisi},{item.OnayliVeyaTamamlananSayisi},{item.ToplamCiro:0.00}");
+        }
+        var bytes = System.Text.Encoding.UTF8.GetPreamble().Concat(System.Text.Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
+        return File(bytes, "text/csv; charset=utf-8", $"patidost-rapor-{DateTime.Today:yyyyMMdd}.csv");
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> HizmetSil(int id)
+    {
+        var hizmet = await _context.Hizmetler.FindAsync(id);
+        if (hizmet == null)
+        {
+            TempData["Hata"] = "Hizmet kaydı bulunamadı.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        bool randevudaVar = await _context.Randevular.AnyAsync(r => r.HizmetId == id);
+        if (randevudaVar)
+        {
+            TempData["Hata"] = "Randevu kayıtlarında kullanılan bir hizmet silinemez.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var iliskiler = _context.VeterinerHizmetler.Where(vh => vh.HizmetId == id);
+        _context.VeterinerHizmetler.RemoveRange(iliskiler);
+        _context.Hizmetler.Remove(hizmet);
+        await _context.SaveChangesAsync();
+
+        TempData["Mesaj"] = $"{hizmet.Ad} hizmeti silindi.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> MusaitlikSil(int id)
+    {
+        var musaitlik = await _context.VeterinerMusaitlikler.FindAsync(id);
+        if (musaitlik == null)
+        {
+            TempData["Hata"] = "Müsaitlik kaydı bulunamadı.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        _context.VeterinerMusaitlikler.Remove(musaitlik);
+        await _context.SaveChangesAsync();
+
+        TempData["Mesaj"] = "Müsaitlik saati silindi.";
+        return RedirectToAction(nameof(Index));
+    }
 }

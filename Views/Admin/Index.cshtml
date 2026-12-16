@@ -371,6 +371,7 @@
                         <input type="date" name="bitis" value="@(ViewBag.Bitis ?? Context.Request.Query["bitis"])" class="form-control form-control-sm" aria-label="Bitiş Tarihi" />
                         <button type="submit" class="btn btn-sm btn-outline-primary">Filtrele</button>
                         <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Sıfırla</a>
+            <a asp-action="RaporCsvIndir" asp-route-baslangic="@Context.Request.Query["baslangic"]" asp-route-bitis="@Context.Request.Query["bitis"]" class="btn btn-sm btn-outline-success">CSV İndir</a>
                     </form>
                 </div>
                 <div class="card-body p-0">
