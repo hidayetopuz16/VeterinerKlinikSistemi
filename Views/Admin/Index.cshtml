@@ -106,7 +106,7 @@
 
 <div class="clinic-shell shadow-sm">
     <div class="row g-0">
-        <aside class="col-lg-3 col-xl-2 clinic-sidebar p-2">
+        <aside class="d-none d-none clinic-sidebar p-2">
             <div class="brand-box p-3 mb-2">
                 <div class="d-flex align-items-center gap-2">
                     <span class="badge bg-primary rounded-3 fs-6">V</span>
@@ -180,42 +180,42 @@
             </div>
 
             <div class="row g-2 g-md-3 mb-4">
-                <div class="col-6 col-md-4 col-xl-2">
+                <div class="col-6 col-md-4 d-none">
                     <div class="kpi-card">
                         <div class="small text-muted">Bekleyen</div>
                         <div class="fs-4 fw-bold mt-1">@bekleyenler.Count</div>
                         <div class="small text-secondary">onay bekliyor</div>
                     </div>
                 </div>
-                <div class="col-6 col-md-4 col-xl-2">
+                <div class="col-6 col-md-4 d-none">
                     <div class="kpi-card">
                         <div class="small text-muted">Onaylı / Aktif</div>
                         <div class="fs-4 fw-bold text-primary mt-1">@onaylananlar.Count</div>
                         <div class="small text-secondary">işlem sırasında</div>
                     </div>
                 </div>
-                <div class="col-6 col-md-4 col-xl-2">
+                <div class="col-6 col-md-4 d-none">
                     <div class="kpi-card">
                         <div class="small text-muted">Kayıtlı Hasta</div>
                         <div class="fs-4 fw-bold text-danger mt-1">@toplamHayvan</div>
                         <div class="small text-secondary">toplam hasta</div>
                     </div>
                 </div>
-                <div class="col-6 col-md-4 col-xl-2">
+                <div class="col-6 col-md-4 d-none">
                     <div class="kpi-card">
                         <div class="small text-muted">Randevu</div>
                         <div class="fs-4 fw-bold mt-1">@toplamRandevu</div>
                         <div class="small text-secondary">@onayliRandevu onaylı/tamam</div>
                     </div>
                 </div>
-                <div class="col-6 col-md-4 col-xl-2">
+                <div class="col-6 col-md-4 d-none">
                     <div class="kpi-card">
                         <div class="small text-muted">Hekim / Hizmet</div>
                         <div class="fs-4 fw-bold mt-1">@veterinerler.Count / @hizmetler.Count</div>
                         <div class="small text-secondary">aktif kadro</div>
                     </div>
                 </div>
-                <div class="col-6 col-md-4 col-xl-2">
+                <div class="col-6 col-md-4 d-none">
                     <div class="kpi-card">
                         <div class="small text-muted">Toplam Ciro</div>
                         <div class="fs-5 fw-bold text-success mt-1">@toplamCiro.ToString("0.00") ₺</div>
