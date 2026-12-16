@@ -113,8 +113,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     {
                         <th>İşlem</th>
                     }
-                </tr>
-            </thead>
+                </tr></thead>
             <tbody>
                 @if (!Model.Any())
                 {
@@ -154,6 +153,23 @@ document.addEventListener("DOMContentLoaded", function () {
                                         <button type="submit" name="yeniDurum" value="@RandevuDurumu.Tamamlandi" class="btn btn-primary btn-sm">Tamamla</button>
                                     </div>
                                 </form>
+                            </td>
+                        }
+                        @if (!canManage)
+                        {
+                            <td>
+                                @if (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi)
+                                {
+                                    <form asp-action="IptalEt" method="post" class="d-inline" onsubmit="return confirm('Bu randevuyu iptal etmek istediğinize emin misiniz?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@r.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">İptal Et</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">-</span>
+                                }
                             </td>
                         }
                     </tr>
