@@ -46,6 +46,14 @@
                             <span>Ana Sayfa</span>
                         </a>
                     </li>
+                    @if (SignInManager.IsSignedIn(User))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link @(currentController == "Hesap" && currentAction == "Profil" ? "active" : "")" asp-controller="Hesap" asp-action="Profil">
+                                <span>Profil & Ayarlar</span>
+                            </a>
+                        </li>
+                    }
                 </ul>
 
                 @if (SignInManager.IsSignedIn(User))

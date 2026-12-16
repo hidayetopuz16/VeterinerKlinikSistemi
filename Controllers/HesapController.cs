@@ -36,6 +36,38 @@ public class KayitModel
     public string SifreTekrar { get; set; } = string.Empty;
 }
 
+public class ProfilGuncelleModel
+{
+    [Required(ErrorMessage = "Ad soyad zorunludur."), StringLength(120)]
+    public string AdSoyad { get; set; } = string.Empty;
+
+    [Phone(ErrorMessage = "Geçerli bir telefon numarası giriniz."), StringLength(30)]
+    public string? Telefon { get; set; }
+}
+
+public class SifreDegistirModel
+{
+    [Required(ErrorMessage = "Mevcut şifre zorunludur.")]
+    [DataType(DataType.Password)]
+    public string MevcutSifre { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Yeni şifre zorunludur."), MinLength(3, ErrorMessage = "Yeni şifre en az 3 karakter olmalıdır.")]
+    [DataType(DataType.Password)]
+    public string YeniSifre { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Yeni şifre tekrarı zorunludur."), Compare(nameof(YeniSifre), ErrorMessage = "Yeni şifreler eşleşmiyor.")]
+    [DataType(DataType.Password)]
+    public string YeniSifreTekrar { get; set; } = string.Empty;
+}
+
+public class ProfilSayfaModel
+{
+    public string Email { get; set; } = string.Empty;
+    public string Rol { get; set; } = string.Empty;
+    public ProfilGuncelleModel Profil { get; set; } = new();
+    public SifreDegistirModel Sifre { get; set; } = new();
+}
+
 public class HesapController : Controller
 {
     private readonly UserManager<ApplicationUser> _userManager;
@@ -45,6 +77,80 @@ public class HesapController : Controller
     {
         _userManager = userManager;
         _signInManager = signInManager;
+    }
+
+    private async Task<ProfilSayfaModel> ProfilModeliHazirlaAsync(ApplicationUser user, ProfilGuncelleModel? profil = null, SifreDegistirModel? sifre = null)
+    {
+        var roller = await _userManager.GetRolesAsync(user);
+        return new ProfilSayfaModel
+        {
+            Email = user.Email ?? user.UserName ?? string.Empty,
+            Rol = roller.FirstOrDefault() ?? "Üye",
+            Profil = profil ?? new ProfilGuncelleModel
+            {
+                AdSoyad = user.AdSoyad,
+                Telefon = user.PhoneNumber
+            },
+            Sifre = sifre ?? new SifreDegistirModel()
+        };
+    }
+
+    [HttpGet, Authorize]
+    public async Task<IActionResult> Profil()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+            return RedirectToAction(nameof(Giris));
+
+        return View(await ProfilModeliHazirlaAsync(user));
+    }
+
+    [HttpPost, Authorize, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ProfilGuncelle([Bind(Prefix = "Profil")] ProfilGuncelleModel model)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+            return RedirectToAction(nameof(Giris));
+
+        if (!ModelState.IsValid)
+            return View(nameof(Profil), await ProfilModeliHazirlaAsync(user, profil: model));
+
+        user.AdSoyad = model.AdSoyad.Trim();
+        user.PhoneNumber = string.IsNullOrWhiteSpace(model.Telefon) ? null : model.Telefon.Trim();
+
+        var updateResult = await _userManager.UpdateAsync(user);
+        if (!updateResult.Succeeded)
+        {
+            foreach (var err in updateResult.Errors)
+                ModelState.AddModelError(string.Empty, err.Description);
+            return View(nameof(Profil), await ProfilModeliHazirlaAsync(user, profil: model));
+        }
+
+        TempData["Mesaj"] = "Profil bilgileriniz güncellendi.";
+        return RedirectToAction(nameof(Profil));
+    }
+
+    [HttpPost, Authorize, ValidateAntiForgeryToken]
+    public async Task<IActionResult> SifreDegistir([Bind(Prefix = "Sifre")] SifreDegistirModel model)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+            return RedirectToAction(nameof(Giris));
+
+        if (!ModelState.IsValid)
+            return View(nameof(Profil), await ProfilModeliHazirlaAsync(user, sifre: model));
+
+        var changeResult = await _userManager.ChangePasswordAsync(user, model.MevcutSifre, model.YeniSifre);
+        if (!changeResult.Succeeded)
+        {
+            foreach (var err in changeResult.Errors)
+                ModelState.AddModelError(string.Empty, err.Description);
+            return View(nameof(Profil), await ProfilModeliHazirlaAsync(user, sifre: model));
+        }
+
+        await _signInManager.RefreshSignInAsync(user);
+        TempData["Mesaj"] = "Şifreniz başarıyla değiştirildi.";
+        return RedirectToAction(nameof(Profil));
     }
 
     [HttpGet, AllowAnonymous]
