@@ -27,7 +27,7 @@
     <header class="top-navbar shadow-2xs">
         <nav class="navbar navbar-expand-lg py-0">
             <div class="container">
-                <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none me-3" asp-controller="Home" asp-action="Index">
+                <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none me-3 text-nowrap" asp-controller="Home" asp-action="Index">
                     <span class="brand-mark">P</span>
                     <span class="fw-bold text-dark">PatiDost Klinik</span>
                 </a>
@@ -37,100 +37,89 @@
                 </button>
 
                 <div class="collapse navbar-collapse" id="topMainNav">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1" id="mainNavLinks">
                         <li class="nav-item">
-                            <a class="nav-link @(isHomeIndex ? "active" : "")" asp-controller="Home" asp-action="Index">
+                            <a class="nav-link text-nowrap @(isHomeIndex ? "active" : "")" data-nav-section="home" asp-controller="Home" asp-action="Index">
                                 Ana Sayfa
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="@(isHomeIndex ? "#hakkimizda" : Url.Action("Index", "Home") + "#hakkimizda")">
+                            <a class="nav-link text-nowrap" data-nav-section="hakkimizda" href="@(isHomeIndex ? "#hakkimizda" : Url.Action("Index", "Home") + "#hakkimizda")">
                                 Hakkımızda
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="@(isHomeIndex ? "#hizmetler" : Url.Action("Index", "Home") + "#hizmetler")">
+                            <a class="nav-link text-nowrap" data-nav-section="hizmetler" href="@(isHomeIndex ? "#hizmetler" : Url.Action("Index", "Home") + "#hizmetler")">
                                 Hizmetler
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="@(isHomeIndex ? "#konum-saatler" : Url.Action("Index", "Home") + "#konum-saatler")">
-                                Konum & Saatler
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="@(isHomeIndex ? "#iletisim" : Url.Action("Index", "Home") + "#iletisim")">
+                            <a class="nav-link text-nowrap" data-nav-section="iletisim" href="@(isHomeIndex ? "#iletisim" : Url.Action("Index", "Home") + "#iletisim")">
                                 İletişim
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="@(isHomeIndex ? "#sss" : Url.Action("Index", "Home") + "#sss")">
+                            <a class="nav-link text-nowrap" data-nav-section="sss" href="@(isHomeIndex ? "#sss" : Url.Action("Index", "Home") + "#sss")">
                                 S.S.S.
                             </a>
                         </li>
 
                         @if (SignInManager.IsSignedIn(User))
                         {
-                            <li class="nav-item">
-                                <a class="nav-link @(currentController == "Hesap" && currentAction == "Profil" ? "active" : "")" asp-controller="Hesap" asp-action="Profil">
-                                    Profil & Ayarlar
-                                </a>
-                            </li>
-
                             @if (User.IsInRole("Admin"))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link @(currentController == "Admin" ? "active" : "")" asp-controller="Admin" asp-action="Index">
-                                        Kontrol Paneli
+                                    <a class="nav-link text-nowrap @(currentController == "Admin" ? "active" : "")" asp-controller="Admin" asp-action="Index">
+                                        Panel
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link @(currentController == "Randevu" && currentAction == "Index" ? "active" : "")" asp-controller="Randevu" asp-action="Index">
+                                    <a class="nav-link text-nowrap @(currentController == "Randevu" && currentAction == "Index" ? "active" : "")" asp-controller="Randevu" asp-action="Index">
                                         Randevular
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link @(currentController == "Hayvan" && currentAction == "Index" ? "active" : "")" asp-controller="Hayvan" asp-action="Index">
-                                        Hastalar & Aşılar
+                                    <a class="nav-link text-nowrap @(currentController == "Hayvan" && currentAction == "Index" ? "active" : "")" asp-controller="Hayvan" asp-action="Index">
+                                        Hastalar
                                     </a>
                                 </li>
                             }
                             else if (User.IsInRole("Veteriner"))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link @(currentController == "Randevu" && currentAction == "Index" ? "active" : "")" asp-controller="Randevu" asp-action="Index">
+                                    <a class="nav-link text-nowrap @(currentController == "Randevu" && currentAction == "Index" ? "active" : "")" asp-controller="Randevu" asp-action="Index">
                                         Randevularım
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link @(currentController == "Hayvan" && currentAction == "Index" ? "active" : "")" asp-controller="Hayvan" asp-action="Index">
-                                        Hastalar & Aşılar
+                                    <a class="nav-link text-nowrap @(currentController == "Hayvan" && currentAction == "Index" ? "active" : "")" asp-controller="Hayvan" asp-action="Index">
+                                        Hastalar
                                     </a>
                                 </li>
                             }
                             else
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link @(currentController == "Hayvan" && currentAction == "Index" ? "active" : "")" asp-controller="Hayvan" asp-action="Index">
-                                        Evcil Hayvanlarım
+                                    <a class="nav-link text-nowrap @(currentController == "Hayvan" && currentAction == "Index" ? "active" : "")" asp-controller="Hayvan" asp-action="Index">
+                                        Hayvanlarım
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link @(currentController == "Randevu" && currentAction == "Index" ? "active" : "")" asp-controller="Randevu" asp-action="Index">
+                                    <a class="nav-link text-nowrap @(currentController == "Randevu" && currentAction == "Index" ? "active" : "")" asp-controller="Randevu" asp-action="Index">
                                         Randevularım
                                     </a>
                                 </li>
                             }
 
                             <li class="nav-item">
-                                <a class="nav-link @(currentController == "Randevu" && currentAction == "Olustur" ? "active" : "")" asp-controller="Randevu" asp-action="Olustur">
-                                    + Randevu
+                                <a class="nav-link text-nowrap @(currentController == "Hesap" && currentAction == "Profil" ? "active" : "")" asp-controller="Hesap" asp-action="Profil">
+                                    Profil
                                 </a>
                             </li>
                         }
                     </ul>
 
-                    <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0">
+                    <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0 text-nowrap">
                         @if (SignInManager.IsSignedIn(User))
                         {
                             <span class="badge @(User.IsInRole("Admin") ? "bg-warning text-dark" : User.IsInRole("Veteriner") ? "bg-info text-dark" : "bg-success") px-2 py-1">
@@ -237,6 +226,36 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const navLinks = Array.from(document.querySelectorAll("#mainNavLinks .nav-link[data-nav-section]"));
+        if (!navLinks.length) return;
+
+        function setActiveBySection(secName) {
+            if (!secName) return;
+            navLinks.forEach(a => a.classList.remove("active"));
+            const target = navLinks.find(a => a.getAttribute("data-nav-section") === secName);
+            if (target) target.classList.add("active");
+        }
+
+        navLinks.forEach(a => {
+            a.addEventListener("click", function () {
+                const sec = this.getAttribute("data-nav-section");
+                if (sec && sec !== "home") {
+                    setActiveBySection(sec);
+                }
+            });
+        });
+
+        function syncFromHash() {
+            const h = (window.location.hash || "").replace("#", "");
+            if (h) setActiveBySection(h);
+        }
+
+        window.addEventListener("hashchange", syncFromHash);
+        syncFromHash();
+    });
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
