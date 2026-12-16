@@ -43,26 +43,29 @@
                                 Ana Sayfa
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-nowrap" data-nav-section="hakkimizda" href="@(isHomeIndex ? "#hakkimizda" : Url.Action("Index", "Home") + "#hakkimizda")">
-                                Hakkımızda
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-nowrap" data-nav-section="hizmetler" href="@(isHomeIndex ? "#hizmetler" : Url.Action("Index", "Home") + "#hizmetler")">
-                                Hizmetler
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-nowrap" data-nav-section="iletisim" href="@(isHomeIndex ? "#iletisim" : Url.Action("Index", "Home") + "#iletisim")">
-                                İletişim
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-nowrap" data-nav-section="sss" href="@(isHomeIndex ? "#sss" : Url.Action("Index", "Home") + "#sss")">
-                                S.S.S.
-                            </a>
-                        </li>
+                        @if (!SignInManager.IsSignedIn(User))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-nowrap" data-nav-section="hakkimizda" href="@(isHomeIndex ? "#hakkimizda" : Url.Action("Index", "Home") + "#hakkimizda")">
+                                    Hakkımızda
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-nowrap" data-nav-section="hizmetler" href="@(isHomeIndex ? "#hizmetler" : Url.Action("Index", "Home") + "#hizmetler")">
+                                    Hizmetler
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-nowrap" data-nav-section="iletisim" href="@(isHomeIndex ? "#iletisim" : Url.Action("Index", "Home") + "#iletisim")">
+                                    İletişim
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-nowrap" data-nav-section="sss" href="@(isHomeIndex ? "#sss" : Url.Action("Index", "Home") + "#sss")">
+                                    S.S.S.
+                                </a>
+                            </li>
+                        }
 
                         @if (SignInManager.IsSignedIn(User))
                         {
