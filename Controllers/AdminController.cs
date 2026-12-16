@@ -20,7 +20,7 @@ public class AdminController : Controller
         _klinikServisi = klinikServisi;
     }
 
-    public async Task<IActionResult> Index(DateTime? baslangic = null, DateTime? bitis = null)
+    public async Task<IActionResult> Index(DateTime? baslangic = null, DateTime? bitis = null, string? arama = null)
     {
         if (baslangic.HasValue && bitis.HasValue && bitis.Value.Date < baslangic.Value.Date)
         {
@@ -41,15 +41,35 @@ public class AdminController : Controller
             .Include(v => v.VeterinerHizmetler).ThenInclude(vh => vh.Hizmet)
             .OrderBy(v => v.AdSoyad)
             .ToListAsync();
+        var randevular = await _context.Randevular
+            .Include(r => r.EvcilHayvan).ThenInclude(e => e!.Sahip)
+            .Include(r => r.Veteriner)
+            .Include(r => r.Hizmet)
+            .OrderByDescending(r => r.BaslangicZamani)
+            .ToListAsync();
+
+        if (!string.IsNullOrWhiteSpace(arama))
+        {
+            var q = arama.Trim().ToLowerInvariant();
+            randevular = randevular.Where(r =>
+                (r.EvcilHayvan?.Ad?.ToLowerInvariant().Contains(q) ?? false) ||
+                (r.EvcilHayvan?.Sahip?.AdSoyad?.ToLowerInvariant().Contains(q) ?? false) ||
+                (r.Veteriner?.AdSoyad?.ToLowerInvariant().Contains(q) ?? false) ||
+                (r.Hizmet?.Ad?.ToLowerInvariant().Contains(q) ?? false)).ToList();
+        }
+
         var rapor = await _klinikServisi.HizmetCiroRaporuGetirAsync(
             baslangic,
             bitis?.Date.AddDays(1).AddTicks(-1));
 
         ViewBag.Baslangic = baslangic?.ToString("yyyy-MM-dd");
         ViewBag.Bitis = bitis?.ToString("yyyy-MM-dd");
+        ViewBag.Arama = arama;
         ViewBag.Klinikler = klinikler;
         ViewBag.Hizmetler = hizmetler;
         ViewBag.Veterinerler = veterinerler;
+        ViewBag.Randevular = randevular;
+        ViewBag.ToplamHayvan = await _context.EvcilHayvanlar.CountAsync();
         ViewBag.Rapor = rapor;
         ViewBag.ToplamCiro = rapor.Sum(r => r.ToplamCiro);
         ViewBag.ToplamRandevu = rapor.Sum(r => r.ToplamRandevuSayisi);

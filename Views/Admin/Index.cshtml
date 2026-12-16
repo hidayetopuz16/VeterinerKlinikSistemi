@@ -1,13 +1,21 @@
 @using VetKlinik.Web.Models.Entities
 @using VetKlinik.Web.Models.DTOs
 @{
-    ViewData["Title"] = "Admin Paneli";
+    ViewData["Title"] = "Klinik Kontrol Paneli";
     var rapor = ViewBag.Rapor as List<HizmetCiroRaporDto> ?? new();
     var veterinerler = ViewBag.Veterinerler as List<Veteriner> ?? new();
     var hizmetler = ViewBag.Hizmetler as List<Hizmet> ?? new();
+    var randevular = ViewBag.Randevular as List<Randevu> ?? new();
+    var toplamHayvan = ViewBag.ToplamHayvan as int? ?? 0;
     var toplamCiro = ViewBag.ToplamCiro as decimal? ?? 0m;
     var toplamRandevu = ViewBag.ToplamRandevu as int? ?? 0;
     var onayliRandevu = ViewBag.OnayliRandevu as int? ?? 0;
+    var arama = ViewBag.Arama as string ?? string.Empty;
+
+    var bekleyenler = randevular.Where(r => r.Durum == RandevuDurumu.Bekliyor).ToList();
+    var onaylananlar = randevular.Where(r => r.Durum == RandevuDurumu.Onaylandi).ToList();
+    var tamamlananlar = randevular.Where(r => r.Durum == RandevuDurumu.Tamamlandi).ToList();
+    var iptalVeyaRed = randevular.Where(r => r.Durum == RandevuDurumu.Reddedildi || r.Durum == RandevuDurumu.Reddedildi).ToList();
 
     string GunAdi(DayOfWeek gun) => gun switch
     {
@@ -33,293 +41,571 @@
     };
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-    <div>
-        <h2 class="mb-1">Admin Yönetim ve Rapor Paneli</h2>
-        <p class="text-muted small mb-0">Klinik hizmetleri, veteriner hekim kadrosu, çalışma saatleri ve ciro özetleri</p>
-    </div>
-    <span class="badge bg-dark px-3 py-2">Yönetici Görünümü</span>
-</div>
+<style>
+    .clinic-shell {
+        background: #f4f5f9;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid #e5e7eb;
+    }
+    .clinic-sidebar {
+        background: linear-gradient(180deg, #16182c 0%, #1f1b38 100%);
+        color: #cbd5e1;
+        min-height: 100%;
+    }
+    .clinic-sidebar .brand-box {
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .clinic-sidebar .nav-group-title {
+        font-size: 0.7rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #818cf8;
+        font-weight: 700;
+        padding: 0.85rem 1rem 0.35rem;
+    }
+    .clinic-sidebar .side-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.55rem 1rem;
+        margin: 0.1rem 0.5rem;
+        border-radius: 8px;
+        color: #cbd5e1;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: all 0.15s ease;
+    }
+    .clinic-sidebar .side-link:hover,
+    .clinic-sidebar .side-link.active {
+        background: #4f46e5;
+        color: #ffffff;
+    }
+    .kpi-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 0.9rem 1rem;
+        height: 100%;
+    }
+    .kanban-col {
+        background: #eef0f6;
+        border-radius: 12px;
+        padding: 0.75rem;
+        min-height: 260px;
+    }
+    .patient-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 0.75rem;
+        margin-bottom: 0.65rem;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+</style>
 
-<div class="row g-3 mb-4">
-    <div class="col-sm-6 col-xl-3">
-        <div class="card shadow-sm border-0 bg-primary text-white h-100">
-            <div class="card-body">
-                <div class="small text-white-50">Toplam Ciro</div>
-                <div class="fs-4 fw-bold mt-1">@toplamCiro.ToString("0.00") ₺</div>
-                <div class="small mt-1">Seçili aralıktaki gelir</div>
+<div class="clinic-shell shadow-sm">
+    <div class="row g-0">
+        <aside class="col-lg-3 col-xl-2 clinic-sidebar p-2">
+            <div class="brand-box p-3 mb-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-primary rounded-3 fs-6">V</span>
+                    <div>
+                        <div class="fw-bold text-white lh-sm">PatiDost Klinik</div>
+                        <div class="small text-secondary">Kontrol Paneli</div>
+                    </div>
+                </div>
             </div>
-        </div>
-    </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="card shadow-sm border-0 bg-success text-white h-100">
-            <div class="card-body">
-                <div class="small text-white-50">Onaylı / Tamamlanan</div>
-                <div class="fs-4 fw-bold mt-1">@onayliRandevu</div>
-                <div class="small mt-1">Toplam aktif randevu: @toplamRandevu</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="card shadow-sm border-0 bg-info text-dark h-100">
-            <div class="card-body">
-                <div class="small text-dark-50">Veteriner Hekimler</div>
-                <div class="fs-4 fw-bold mt-1">@veterinerler.Count</div>
-                <div class="small mt-1">Aktif kadro ve müsaitlikler</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="card shadow-sm border-0 bg-warning text-dark h-100">
-            <div class="card-body">
-                <div class="small text-dark-50">Kayıtlı Hizmetler</div>
-                <div class="fs-4 fw-bold mt-1">@hizmetler.Count</div>
-                <div class="small mt-1">Muayene ve bakım paketleri</div>
-            </div>
-        </div>
-    </div>
-</div>
 
-<div class="card shadow-sm mb-4">
-    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <span class="fw-bold">Hizmet Bazlı Randevu ve Ciro Raporu (LINQ)</span>
-        <form asp-action="Index" method="get" class="d-flex flex-wrap align-items-center gap-2">
-            <input type="date" name="baslangic" value="@(ViewBag.Baslangic ?? Context.Request.Query["baslangic"])" class="form-control form-control-sm" aria-label="Başlangıç Tarihi" />
-            <input type="date" name="bitis" value="@(ViewBag.Bitis ?? Context.Request.Query["bitis"])" class="form-control form-control-sm" aria-label="Bitiş Tarihi" />
-            <button type="submit" class="btn btn-sm btn-primary">Filtrele</button>
-            <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Sıfırla</a>
-        </form>
-    </div>
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover table-bordered align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>Hizmet</th>
-                        <th>Klinik</th>
-                        <th class="text-center">Aktif Randevu</th>
-                        <th class="text-center">Onaylı / Tamamlanan</th>
-                        <th class="text-end">Toplam Ciro</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (rapor.Count == 0)
+            <div class="nav-group-title">Klinik Akışı</div>
+            <a href="#kontrol-paneli" class="side-link active">
+                <span>Kontrol paneli</span>
+                <span class="badge bg-light text-dark rounded-pill">@randevular.Count</span>
+            </a>
+            <a href="#hasta-akisi" class="side-link">
+                <span>Hasta akışı</span>
+                <span class="badge bg-warning text-dark rounded-pill">@bekleyenler.Count</span>
+            </a>
+            <a asp-controller="Randevu" asp-action="Index" class="side-link">
+                <span>Randevular</span>
+                <span class="badge bg-info text-dark rounded-pill">@onaylananlar.Count</span>
+            </a>
+            <a asp-controller="Hayvan" asp-action="Index" class="side-link">
+                <span>Hastalar & Aşılar</span>
+                <span class="badge bg-secondary rounded-pill">@toplamHayvan</span>
+            </a>
+
+            <div class="nav-group-title">Yönetim & Rapor</div>
+            <a href="#hekimler-saatler" class="side-link">
+                <span>Hekimler ve saatler</span>
+                <span class="badge bg-dark border border-secondary rounded-pill">@veterinerler.Count</span>
+            </a>
+            <a href="#hizmet-yonetimi" class="side-link">
+                <span>Hizmetler & Ekle</span>
+                <span class="badge bg-dark border border-secondary rounded-pill">@hizmetler.Count</span>
+            </a>
+            <a href="#ciro-raporu" class="side-link">
+                <span>Raporlar</span>
+            </a>
+        </aside>
+
+        <div class="col-lg-9 col-xl-10 p-3 p-md-4" id="kontrol-paneli">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <form asp-action="Index" method="get" class="d-flex flex-grow-1 gap-2" style="max-width: 540px;">
+                    @if (!string.IsNullOrWhiteSpace(ViewBag.Baslangic as string))
                     {
-                        <tr>
-                            <td colspan="5" class="text-center text-muted py-4">Seçilen kriterlere uygun rapor kaydı bulunamadı.</td>
-                        </tr>
+                        <input type="hidden" name="baslangic" value="@ViewBag.Baslangic" />
                     }
-                    else
+                    @if (!string.IsNullOrWhiteSpace(ViewBag.Bitis as string))
                     {
-                        @foreach (var item in rapor)
+                        <input type="hidden" name="bitis" value="@ViewBag.Bitis" />
+                    }
+                    <input type="text" name="arama" value="@arama" class="form-control form-control-sm bg-white" placeholder="Hasta, sahip, hekim veya hizmet ara..." />
+                    <button type="submit" class="btn btn-sm btn-primary px-3">Ara</button>
+                    @if (!string.IsNullOrWhiteSpace(arama))
+                    {
+                        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Temizle</a>
+                    }
+                </form>
+
+                <div class="d-flex gap-2">
+                    <a asp-controller="Hayvan" asp-action="Olustur" class="btn btn-sm btn-outline-primary">+ Hasta Ekle</a>
+                    <a asp-controller="Randevu" asp-action="Olustur" class="btn btn-sm btn-primary">+ Randevu Oluştur</a>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <h4 class="fw-bold mb-0">Klinik durumu</h4>
+                <div class="text-muted small">@DateTime.Now.ToString("dd MMMM yyyy dddd, HH:mm", new System.Globalization.CultureInfo("tr-TR"))</div>
+            </div>
+
+            <div class="row g-2 g-md-3 mb-4">
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="kpi-card">
+                        <div class="small text-muted">Bekleyen</div>
+                        <div class="fs-4 fw-bold mt-1">@bekleyenler.Count</div>
+                        <div class="small text-secondary">onay bekliyor</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="kpi-card">
+                        <div class="small text-muted">Onaylı / Aktif</div>
+                        <div class="fs-4 fw-bold text-primary mt-1">@onaylananlar.Count</div>
+                        <div class="small text-secondary">işlem sırasında</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="kpi-card">
+                        <div class="small text-muted">Kayıtlı Hasta</div>
+                        <div class="fs-4 fw-bold text-danger mt-1">@toplamHayvan</div>
+                        <div class="small text-secondary">toplam hasta</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="kpi-card">
+                        <div class="small text-muted">Randevu</div>
+                        <div class="fs-4 fw-bold mt-1">@toplamRandevu</div>
+                        <div class="small text-secondary">@onayliRandevu onaylı/tamam</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="kpi-card">
+                        <div class="small text-muted">Hekim / Hizmet</div>
+                        <div class="fs-4 fw-bold mt-1">@veterinerler.Count / @hizmetler.Count</div>
+                        <div class="small text-secondary">aktif kadro</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="kpi-card">
+                        <div class="small text-muted">Toplam Ciro</div>
+                        <div class="fs-5 fw-bold text-success mt-1">@toplamCiro.ToString("0.00") ₺</div>
+                        <div class="small text-secondary">rapor dönemi</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-4" id="hasta-akisi">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="fw-bold mb-0">Hasta akışı</h5>
+                    <span class="small text-muted">Durum geçişleri doğrudan randevu durumunu günceller</span>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6 col-xl-3">
+                        <div class="kanban-col">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-semibold small">Bekleme / Talep</span>
+                                <span class="badge bg-secondary rounded-pill">@bekleyenler.Count</span>
+                            </div>
+                            @if (bekleyenler.Count == 0)
+                            {
+                                <div class="text-muted small text-center py-4">Bekleyen randevu yok</div>
+                            }
+                            @foreach (var r in bekleyenler)
+                            {
+                                <div class="patient-card">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <div class="fw-bold">@(r.EvcilHayvan?.Ad ?? "Hasta")</div>
+                                            <div class="small text-muted">@(r.EvcilHayvan?.Tur ?? "-") • @(r.EvcilHayvan?.Sahip?.AdSoyad ?? "Sahip")</div>
+                                        </div>
+                                        <span class="badge bg-warning text-dark">@r.BaslangicZamani.ToString("HH:mm")</span>
+                                    </div>
+                                    <div class="small text-secondary mt-2">@(r.Hizmet?.Ad ?? "-") • @(r.Veteriner?.AdSoyad ?? "-")</div>
+                                    <div class="d-flex gap-1 mt-2">
+                                        <form asp-controller="Randevu" asp-action="DurumGuncelle" method="post" class="flex-fill">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <input type="hidden" name="yeniDurum" value="@((int)RandevuDurumu.Onaylandi)" />
+                                            <button type="submit" class="btn btn-sm btn-primary w-100 py-0">Onayla</button>
+                                        </form>
+                                        <form asp-controller="Randevu" asp-action="DurumGuncelle" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <input type="hidden" name="yeniDurum" value="@((int)RandevuDurumu.Reddedildi)" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger py-0">İptal</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-3">
+                        <div class="kanban-col">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-semibold small">Onaylandı / Muayenede</span>
+                                <span class="badge bg-primary rounded-pill">@onaylananlar.Count</span>
+                            </div>
+                            @if (onaylananlar.Count == 0)
+                            {
+                                <div class="text-muted small text-center py-4">Onaylı randevu yok</div>
+                            }
+                            @foreach (var r in onaylananlar)
+                            {
+                                <div class="patient-card">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <div class="fw-bold">@(r.EvcilHayvan?.Ad ?? "Hasta")</div>
+                                            <div class="small text-muted">@(r.EvcilHayvan?.Tur ?? "-") • @(r.EvcilHayvan?.Sahip?.AdSoyad ?? "Sahip")</div>
+                                        </div>
+                                        <span class="badge bg-info text-dark">@r.BaslangicZamani.ToString("dd.MM HH:mm")</span>
+                                    </div>
+                                    <div class="small text-secondary mt-2">@(r.Hizmet?.Ad ?? "-") • @(r.Veteriner?.AdSoyad ?? "-")</div>
+                                    <div class="d-flex gap-1 mt-2">
+                                        <form asp-controller="Randevu" asp-action="DurumGuncelle" method="post" class="flex-fill">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <input type="hidden" name="yeniDurum" value="@((int)RandevuDurumu.Tamamlandi)" />
+                                            <button type="submit" class="btn btn-sm btn-success w-100 py-0">Tamamla</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-3">
+                        <div class="kanban-col">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-semibold small">Tamamlandı / Taburcu</span>
+                                <span class="badge bg-success rounded-pill">@tamamlananlar.Count</span>
+                            </div>
+                            @if (tamamlananlar.Count == 0)
+                            {
+                                <div class="text-muted small text-center py-4">Tamamlanan kayıt yok</div>
+                            }
+                            @foreach (var r in tamamlananlar.Take(6))
+                            {
+                                <div class="patient-card">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <div class="fw-bold">@(r.EvcilHayvan?.Ad ?? "Hasta")</div>
+                                            <div class="small text-muted">@(r.EvcilHayvan?.Sahip?.AdSoyad ?? "Sahip")</div>
+                                        </div>
+                                        <span class="badge bg-success">Tamam</span>
+                                    </div>
+                                    <div class="small text-secondary mt-2">@(r.Hizmet?.Ad ?? "-") • @(r.Veteriner?.AdSoyad ?? "-")</div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-3">
+                        <div class="kanban-col">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-semibold small">İptal / Reddedilen</span>
+                                <span class="badge bg-danger rounded-pill">@iptalVeyaRed.Count</span>
+                            </div>
+                            @if (iptalVeyaRed.Count == 0)
+                            {
+                                <div class="text-muted small text-center py-4">İptal/red kaydı yok</div>
+                            }
+                            @foreach (var r in iptalVeyaRed.Take(6))
+                            {
+                                <div class="patient-card">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <div class="fw-bold">@(r.EvcilHayvan?.Ad ?? "Hasta")</div>
+                                            <div class="small text-muted">@(r.EvcilHayvan?.Sahip?.AdSoyad ?? "Sahip")</div>
+                                        </div>
+                                        <span class="badge bg-danger">@r.Durum</span>
+                                    </div>
+                                    <div class="small text-secondary mt-2">@(r.Hizmet?.Ad ?? "-") • @r.BaslangicZamani.ToString("dd.MM")</div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4" id="ciro-raporu">
+                <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span class="fw-bold">Hizmet Bazlı Randevu ve Ciro Raporu (LINQ)</span>
+                    <form asp-action="Index" method="get" class="d-flex flex-wrap align-items-center gap-2">
+                        @if (!string.IsNullOrWhiteSpace(arama))
                         {
-                            <tr>
-                                <td class="fw-semibold">@item.HizmetAdi</td>
-                                <td>@item.KlinikAdi</td>
-                                <td class="text-center"><span class="badge bg-secondary">@item.ToplamRandevuSayisi</span></td>
-                                <td class="text-center"><span class="badge bg-success">@item.OnayliVeyaTamamlananSayisi</span></td>
-                                <td class="text-end fw-bold">@item.ToplamCiro.ToString("0.00") ₺</td>
-                            </tr>
+                            <input type="hidden" name="arama" value="@arama" />
                         }
-                    }
-                </tbody>
-                @if (rapor.Count > 0)
-                {
-                    <tfoot class="table-light">
-                        <tr>
-                            <th colspan="2">Genel Toplam</th>
-                            <th class="text-center">@toplamRandevu</th>
-                            <th class="text-center">@onayliRandevu</th>
-                            <th class="text-end text-primary">@toplamCiro.ToString("0.00") ₺</th>
-                        </tr>
-                    </tfoot>
-                }
-            </table>
-        </div>
-    </div>
-</div>
-
-<div class="row g-4 mb-4">
-    <div class="col-lg-4">
-        <div class="card shadow-sm h-100">
-            <div class="card-header bg-white fw-bold">Yeni Hizmet Ekle</div>
-            <form asp-action="HizmetEkle" method="post" class="card-body">
-                @Html.AntiForgeryToken()
-                <div class="mb-2">
-                    <label class="form-label">Klinik</label>
-                    <select name="klinikId" asp-items="ViewBag.KlinikSecim" class="form-select"></select>
+                        <input type="date" name="baslangic" value="@(ViewBag.Baslangic ?? Context.Request.Query["baslangic"])" class="form-control form-control-sm" aria-label="Başlangıç Tarihi" />
+                        <input type="date" name="bitis" value="@(ViewBag.Bitis ?? Context.Request.Query["bitis"])" class="form-control form-control-sm" aria-label="Bitiş Tarihi" />
+                        <button type="submit" class="btn btn-sm btn-outline-primary">Filtrele</button>
+                        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Sıfırla</a>
+                    </form>
                 </div>
-                <div class="mb-2">
-                    <label class="form-label">Hizmet Adı</label>
-                    <input type="text" name="ad" class="form-control" placeholder="Örn: Diş Taşı Temizliği" required />
-                </div>
-                <div class="mb-2">
-                    <label class="form-label">Açıklama</label>
-                    <input type="text" name="aciklama" class="form-control" placeholder="Kısa hizmet açıklaması" />
-                </div>
-                <div class="row g-2 mb-3">
-                    <div class="col-6">
-                        <label class="form-label">Süre (Dk)</label>
-                        <input type="number" name="sureDakika" value="30" min="5" step="5" class="form-control" required />
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label">Ücret (₺)</label>
-                        <input type="number" step="0.01" min="0" name="ucret" value="750" class="form-control" required />
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-primary w-100">Hizmet Kaydet</button>
-            </form>
-        </div>
-    </div>
-
-    <div class="col-lg-4">
-        <div class="card shadow-sm h-100">
-            <div class="card-header bg-white fw-bold">Yeni Veteriner Hekim Ekle</div>
-            <form asp-action="VeterinerEkle" method="post" class="card-body">
-                @Html.AntiForgeryToken()
-                <div class="mb-2">
-                    <label class="form-label">Klinik</label>
-                    <select name="klinikId" asp-items="ViewBag.KlinikSecim" class="form-select"></select>
-                </div>
-                <div class="mb-2">
-                    <label class="form-label">Ad Soyad</label>
-                    <input type="text" name="adSoyad" class="form-control" placeholder="Örn: Dr. Ahmet Kaya" required />
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Uzmanlık Alanı</label>
-                    <input type="text" name="uzmanlikAlani" class="form-control" placeholder="Örn: Cerrahi ve Ortopedi" required />
-                </div>
-                <button type="submit" class="btn btn-success w-100">Veteriner Kaydet</button>
-            </form>
-        </div>
-    </div>
-
-    <div class="col-lg-4">
-        <div class="card shadow-sm h-100">
-            <div class="card-header bg-white fw-bold">Hekim Müsaitlik Saati Ekle</div>
-            <form asp-action="MusaitlikEkle" method="post" class="card-body">
-                @Html.AntiForgeryToken()
-                <div class="mb-2">
-                    <label class="form-label">Veteriner</label>
-                    <select name="veterinerId" asp-items="ViewBag.VeterinerSecim" class="form-select"></select>
-                </div>
-                <div class="mb-2">
-                    <label class="form-label">Gün</label>
-                    <select name="gun" asp-items="gunSecenekleri" class="form-select"></select>
-                </div>
-                <div class="row g-2 mb-3">
-                    <div class="col-6">
-                        <label class="form-label">Başlangıç</label>
-                        <input type="time" name="baslangicSaati" value="09:00" class="form-control" required />
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label">Bitiş</label>
-                        <input type="time" name="bitisSaati" value="17:00" class="form-control" required />
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-warning w-100">Müsaitlik Ekle</button>
-            </form>
-        </div>
-    </div>
-</div>
-
-<div class="row g-4">
-    <div class="col-xl-7">
-        <div class="card shadow-sm">
-            <div class="card-header bg-white fw-bold">Veteriner Hekimler, Hizmetler ve Çalışma Saatleri</div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Hekim</th>
-                                <th>Klinik / Uzmanlık</th>
-                                <th>Müsaitlik Saatleri</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @if (veterinerler.Count == 0)
-                            {
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered align-middle mb-0">
+                            <thead class="table-light">
                                 <tr>
-                                    <td colspan="3" class="text-center text-muted py-4">Henüz kayıtlı veteriner hekim bulunmuyor.</td>
+                                    <th>Hizmet</th>
+                                    <th>Klinik</th>
+                                    <th class="text-center">Aktif Randevu</th>
+                                    <th class="text-center">Onaylı / Tamamlanan</th>
+                                    <th class="text-end">Toplam Ciro</th>
                                 </tr>
-                            }
-                            else
-                            {
-                                @foreach (var vet in veterinerler)
+                            </thead>
+                            <tbody>
+                                @if (rapor.Count == 0)
                                 {
                                     <tr>
-                                        <td>
-                                            <div class="fw-semibold">@vet.AdSoyad</div>
-                                            <div class="small text-muted">@vet.VeterinerHizmetler.Count hizmet atanmış</div>
-                                        </td>
-                                        <td>
-                                            <div>@vet.Klinik?.Ad</div>
-                                            <span class="badge bg-light text-dark border mt-1">@vet.UzmanlikAlani</span>
-                                        </td>
-                                        <td>
-                                            @if (vet.Musaitlikler.Count == 0)
-                                            {
-                                                <span class="text-muted small">Müsaitlik tanımlanmamış</span>
-                                            }
-                                            else
-                                            {
-                                                <div class="d-flex flex-wrap gap-1">
-                                                    @foreach (var m in vet.Musaitlikler.OrderBy(x => x.Gun).ThenBy(x => x.BaslangicSaati))
-                                                    {
-                                                        <span class="badge bg-info text-dark">
-                                                            @GunAdi(m.Gun) @m.BaslangicSaati.ToString(@"hh\:mm")-@m.BitisSaati.ToString(@"hh\:mm")
-                                                        </span>
-                                                    }
-                                                </div>
-                                            }
-                                        </td>
+                                        <td colspan="5" class="text-center text-muted py-4">Seçilen kriterlere uygun rapor kaydı bulunamadı.</td>
                                     </tr>
                                 }
+                                else
+                                {
+                                    @foreach (var item in rapor)
+                                    {
+                                        <tr>
+                                            <td class="fw-semibold">@item.HizmetAdi</td>
+                                            <td>@item.KlinikAdi</td>
+                                            <td class="text-center"><span class="badge bg-secondary">@item.ToplamRandevuSayisi</span></td>
+                                            <td class="text-center"><span class="badge bg-success">@item.OnayliVeyaTamamlananSayisi</span></td>
+                                            <td class="text-end fw-bold">@item.ToplamCiro.ToString("0.00") ₺</td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                            @if (rapor.Count > 0)
+                            {
+                                <tfoot class="table-light">
+                                    <tr>
+                                        <th colspan="2">Genel Toplam</th>
+                                        <th class="text-center">@toplamRandevu</th>
+                                        <th class="text-center">@onayliRandevu</th>
+                                        <th class="text-end text-primary">@toplamCiro.ToString("0.00") ₺</th>
+                                    </tr>
+                                </tfoot>
                             }
-                        </tbody>
-                    </table>
+                        </table>
+                    </div>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <div class="col-xl-5">
-        <div class="card shadow-sm">
-            <div class="card-header bg-white fw-bold">Klinik Hizmetleri Listesi</div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Hizmet</th>
-                                <th class="text-center">Süre</th>
-                                <th class="text-end">Ücret</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @if (hizmetler.Count == 0)
-                            {
-                                <tr>
-                                    <td colspan="3" class="text-center text-muted py-4">Henüz hizmet kaydı bulunmuyor.</td>
-                                </tr>
-                            }
-                            else
-                            {
-                                @foreach (var h in hizmetler)
-                                {
-                                    <tr>
-                                        <td>
-                                            <div class="fw-semibold">@h.Ad</div>
-                                            <div class="small text-muted">@h.Klinik?.Ad</div>
-                                        </td>
-                                        <td class="text-center"><span class="badge bg-light text-dark border">@h.SureDakika dk</span></td>
-                                        <td class="text-end fw-semibold">@h.Ucret.ToString("0.00") ₺</td>
-                                    </tr>
-                                }
-                            }
-                        </tbody>
-                    </table>
+            <div class="row g-4 mb-4" id="hizmet-yonetimi">
+                <div class="col-lg-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white fw-bold">Yeni Hizmet Ekle</div>
+                        <form asp-action="HizmetEkle" method="post" class="card-body">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-2">
+                                <label class="form-label">Klinik</label>
+                                <select name="klinikId" asp-items="ViewBag.KlinikSecim" class="form-select"></select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label">Hizmet Adı</label>
+                                <input type="text" name="ad" class="form-control" placeholder="Örn: Diş Taşı Temizliği" required />
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label">Açıklama</label>
+                                <input type="text" name="aciklama" class="form-control" placeholder="Kısa hizmet açıklaması" />
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label">Süre (Dk)</label>
+                                    <input type="number" name="sureDakika" value="30" min="5" step="5" class="form-control" required />
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">Ücret (₺)</label>
+                                    <input type="number" step="0.01" min="0" name="ucret" value="750" class="form-control" required />
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Hizmet Kaydet</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white fw-bold">Yeni Veteriner Hekim Ekle</div>
+                        <form asp-action="VeterinerEkle" method="post" class="card-body">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-2">
+                                <label class="form-label">Klinik</label>
+                                <select name="klinikId" asp-items="ViewBag.KlinikSecim" class="form-select"></select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label">Ad Soyad</label>
+                                <input type="text" name="adSoyad" class="form-control" placeholder="Örn: Dr. Ahmet Kaya" required />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Uzmanlık Alanı</label>
+                                <input type="text" name="uzmanlikAlani" class="form-control" placeholder="Örn: Cerrahi ve Ortopedi" required />
+                            </div>
+                            <button type="submit" class="btn btn-success w-100">Veteriner Kaydet</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white fw-bold">Hekim Müsaitlik Saati Ekle</div>
+                        <form asp-action="MusaitlikEkle" method="post" class="card-body">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-2">
+                                <label class="form-label">Veteriner</label>
+                                <select name="veterinerId" asp-items="ViewBag.VeterinerSecim" class="form-select"></select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label">Gün</label>
+                                <select name="gun" asp-items="gunSecenekleri" class="form-select"></select>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label">Başlangıç</label>
+                                    <input type="time" name="baslangicSaati" value="09:00" class="form-control" required />
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">Bitiş</label>
+                                    <input type="time" name="bitisSaati" value="17:00" class="form-control" required />
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-warning w-100">Müsaitlik Ekle</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4" id="hekimler-saatler">
+                <div class="col-xl-7">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-white fw-bold">Veteriner Hekimler, Hizmetler ve Çalışma Saatleri</div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Hekim</th>
+                                            <th>Klinik / Uzmanlık</th>
+                                            <th>Müsaitlik Saatleri</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (veterinerler.Count == 0)
+                                        {
+                                            <tr>
+                                                <td colspan="3" class="text-center text-muted py-4">Henüz kayıtlı veteriner hekim bulunmuyor.</td>
+                                            </tr>
+                                        }
+                                        else
+                                        {
+                                            @foreach (var vet in veterinerler)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <div class="fw-semibold">@vet.AdSoyad</div>
+                                                        <div class="small text-muted">@vet.VeterinerHizmetler.Count hizmet atanmış</div>
+                                                    </td>
+                                                    <td>
+                                                        <div>@vet.Klinik?.Ad</div>
+                                                        <span class="badge bg-light text-dark border mt-1">@vet.UzmanlikAlani</span>
+                                                    </td>
+                                                    <td>
+                                                        @if (vet.Musaitlikler.Count == 0)
+                                                        {
+                                                            <span class="text-muted small">Müsaitlik tanımlanmamış</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <div class="d-flex flex-wrap gap-1">
+                                                                @foreach (var m in vet.Musaitlikler.OrderBy(x => x.Gun).ThenBy(x => x.BaslangicSaati))
+                                                                {
+                                                                    <span class="badge bg-info text-dark">
+                                                                        @GunAdi(m.Gun) @m.BaslangicSaati.ToString(@"hh\:mm")-@m.BitisSaati.ToString(@"hh\:mm")
+                                                                    </span>
+                                                                }
+                                                            </div>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-5">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-white fw-bold">Klinik Hizmetleri Listesi</div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Hizmet</th>
+                                            <th class="text-center">Süre</th>
+                                            <th class="text-end">Ücret</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (hizmetler.Count == 0)
+                                        {
+                                            <tr>
+                                                <td colspan="3" class="text-center text-muted py-4">Henüz hizmet kaydı bulunmuyor.</td>
+                                            </tr>
+                                        }
+                                        else
+                                        {
+                                            @foreach (var h in hizmetler)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <div class="fw-semibold">@h.Ad</div>
+                                                        <div class="small text-muted">@h.Klinik?.Ad</div>
+                                                    </td>
+                                                    <td class="text-center"><span class="badge bg-light text-dark border">@h.SureDakika dk</span></td>
+                                                    <td class="text-end fw-semibold">@h.Ucret.ToString("0.00") ₺</td>
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
