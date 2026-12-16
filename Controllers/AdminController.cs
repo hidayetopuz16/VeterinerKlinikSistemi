@@ -29,19 +29,34 @@ public class AdminController : Controller
             bitis = null;
         }
 
-        ViewBag.Baslangic = baslangic?.ToString("yyyy-MM-dd");
-        ViewBag.Bitis = bitis?.ToString("yyyy-MM-dd");
-        ViewBag.Klinikler = await _context.Klinikler.ToListAsync();
-        ViewBag.Hizmetler = await _context.Hizmetler.Include(h => h.Klinik).ToListAsync();
-        ViewBag.Veterinerler = await _context.Veterinerler
+        var klinikler = await _context.Klinikler.OrderBy(k => k.Ad).ToListAsync();
+        var hizmetler = await _context.Hizmetler
+            .Include(h => h.Klinik)
+            .OrderBy(h => h.Klinik!.Ad)
+            .ThenBy(h => h.Ad)
+            .ToListAsync();
+        var veterinerler = await _context.Veterinerler
             .Include(v => v.Klinik)
             .Include(v => v.Musaitlikler)
             .Include(v => v.VeterinerHizmetler).ThenInclude(vh => vh.Hizmet)
+            .OrderBy(v => v.AdSoyad)
             .ToListAsync();
-        ViewBag.Rapor = await _klinikServisi.HizmetCiroRaporuGetirAsync(baslangic, bitis?.Date.AddDays(1).AddTicks(-1));
-        ViewBag.KlinikSecim = new SelectList(await _context.Klinikler.ToListAsync(), "Id", "Ad");
-        ViewBag.VeterinerSecim = new SelectList(await _context.Veterinerler.ToListAsync(), "Id", "AdSoyad");
-        ViewBag.HizmetSecim = new SelectList(await _context.Hizmetler.ToListAsync(), "Id", "Ad");
+        var rapor = await _klinikServisi.HizmetCiroRaporuGetirAsync(
+            baslangic,
+            bitis?.Date.AddDays(1).AddTicks(-1));
+
+        ViewBag.Baslangic = baslangic?.ToString("yyyy-MM-dd");
+        ViewBag.Bitis = bitis?.ToString("yyyy-MM-dd");
+        ViewBag.Klinikler = klinikler;
+        ViewBag.Hizmetler = hizmetler;
+        ViewBag.Veterinerler = veterinerler;
+        ViewBag.Rapor = rapor;
+        ViewBag.ToplamCiro = rapor.Sum(r => r.ToplamCiro);
+        ViewBag.ToplamRandevu = rapor.Sum(r => r.ToplamRandevuSayisi);
+        ViewBag.OnayliRandevu = rapor.Sum(r => r.OnayliVeyaTamamlananSayisi);
+        ViewBag.KlinikSecim = new SelectList(klinikler, "Id", "Ad");
+        ViewBag.VeterinerSecim = new SelectList(veterinerler, "Id", "AdSoyad");
+        ViewBag.HizmetSecim = new SelectList(hizmetler, "Id", "Ad");
         return View();
     }
 
@@ -64,7 +79,7 @@ public class AdminController : Controller
         {
             KlinikId = klinikId,
             Ad = ad.Trim(),
-            Aciklama = aciklama,
+            Aciklama = string.IsNullOrWhiteSpace(aciklama) ? null : aciklama.Trim(),
             SureDakika = sureDakika,
             Ucret = ucret
         };
