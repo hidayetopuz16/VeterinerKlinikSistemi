@@ -8,6 +8,9 @@
         : User.IsInRole("Veteriner") ? "Veteriner"
         : User.IsInRole("Uye") ? "Üye"
         : "Misafir";
+
+    string currentController = ViewContext.RouteData.Values["Controller"]?.ToString() ?? "";
+    string currentAction = ViewContext.RouteData.Values["Action"]?.ToString() ?? "";
 }
 
 <!DOCTYPE html>
@@ -15,116 +18,144 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Veteriner Kliniği Sistemi</title>
+    <title>@ViewData["Title"] - PatiDost Klinik</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4">
-            <div class="container">
-                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">🐾 PatiDost Klinik</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
-                    <span class="navbar-toggler-icon"></span>
+    <div class="d-lg-flex app-wrapper">
+        <aside class="app-sidebar">
+            <div class="brand-area d-flex align-items-center justify-content-between">
+                <a class="text-decoration-none d-flex align-items-center gap-2 text-white" asp-controller="Home" asp-action="Index">
+                    <span class="badge bg-primary rounded-3 fs-6">V</span>
+                    <div>
+                        <div class="fw-bold lh-sm">PatiDost Klinik</div>
+                        <div class="small text-secondary">Klinik Yönetim Sistemi</div>
+                    </div>
+                </a>
+                <button class="btn btn-sm btn-outline-light d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarNav">
+                    Menü
                 </button>
-                <div class="collapse navbar-collapse" id="mainNav">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
-                        </li>
+            </div>
 
-                        @if (SignInManager.IsSignedIn(User))
-                        {
-                            @if (User.IsInRole("Admin"))
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link text-warning fw-semibold" asp-controller="Admin" asp-action="Index">Admin Paneli & Rapor</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Randevu" asp-action="Index">Tüm Randevular</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Hayvan" asp-action="Index">Tüm Hastalar</a>
-                                </li>
-                            }
-                            else if (User.IsInRole("Veteriner"))
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link text-info fw-semibold" asp-controller="Randevu" asp-action="Index">Randevularım & Muayene</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Hayvan" asp-action="Index">Hasta & Aşı Takibi</a>
-                                </li>
-                            }
-                            else
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Hayvan" asp-action="Index">Evcil Hayvanlarım</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Randevu" asp-action="Index">Randevularım</a>
-                                </li>
-                            }
-                        }
-                    </ul>
+            <div class="collapse d-lg-block pb-3" id="sidebarNav">
+                <div class="menu-label">Genel</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "Home" && currentAction == "Index" ? "active" : "")" asp-controller="Home" asp-action="Index">
+                            <span>Ana Sayfa</span>
+                        </a>
+                    </li>
+                </ul>
 
-                    <ul class="navbar-nav align-items-center">
-                        @if (SignInManager.IsSignedIn(User))
+                @if (SignInManager.IsSignedIn(User))
+                {
+                    <div class="menu-label">Klinik İşlemleri</div>
+                    <ul class="nav flex-column">
+                        @if (User.IsInRole("Admin"))
                         {
-                            <li class="nav-item me-2">
-                                <span class="badge @(User.IsInRole("Admin") ? "bg-warning text-dark" : User.IsInRole("Veteriner") ? "bg-info text-dark" : "bg-success")">
-                                    @rolEtiketi
-                                </span>
-                            </li>
-                            <li class="nav-item me-2 text-light small">
-                                @User.Identity?.Name
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Admin" ? "active" : "")" asp-controller="Admin" asp-action="Index">
+                                    <span>Kontrol Paneli</span>
+                                </a>
                             </li>
                             <li class="nav-item">
-                                <form asp-controller="Hesap" asp-action="Cikis" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-outline-light btn-sm">Çıkış</button>
-                                </form>
+                                <a class="nav-link @(currentController == "Randevu" && currentAction == "Index" ? "active" : "")" asp-controller="Randevu" asp-action="Index">
+                                    <span>Tüm Randevular</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Hayvan" && currentAction == "Index" ? "active" : "")" asp-controller="Hayvan" asp-action="Index">
+                                    <span>Tüm Hastalar</span>
+                                </a>
+                            </li>
+                        }
+                        else if (User.IsInRole("Veteriner"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Randevu" ? "active" : "")" asp-controller="Randevu" asp-action="Index">
+                                    <span>Randevularım</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Hayvan" ? "active" : "")" asp-controller="Hayvan" asp-action="Index">
+                                    <span>Hastalar & Aşılar</span>
+                                </a>
                             </li>
                         }
                         else
                         {
-                            <li class="nav-item me-2">
-                                <a class="btn btn-outline-light btn-sm" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Hayvan" ? "active" : "")" asp-controller="Hayvan" asp-action="Index">
+                                    <span>Evcil Hayvanlarım</span>
+                                </a>
                             </li>
                             <li class="nav-item">
-                                <a class="btn btn-warning btn-sm" asp-controller="Hesap" asp-action="Kayit">Üye Ol</a>
+                                <a class="nav-link @(currentController == "Randevu" ? "active" : "")" asp-controller="Randevu" asp-action="Index">
+                                    <span>Randevularım</span>
+                                </a>
                             </li>
                         }
+                        <li class="nav-item">
+                            <a class="nav-link @(currentController == "Randevu" && currentAction == "Olustur" ? "active" : "")" asp-controller="Randevu" asp-action="Olustur">
+                                <span>+ Randevu Al</span>
+                            </a>
+                        </li>
                     </ul>
+                }
+            </div>
+        </aside>
+
+        <div class="app-main-col">
+            <header class="app-topbar d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="fw-semibold text-dark">@ViewData["Title"]</span>
                 </div>
-            </div>
-        </nav>
-    </header>
 
-    <div class="container pb-5">
-        @if (TempData["Mesaj"] != null)
-        {
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                @TempData["Mesaj"]
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        }
-        @if (TempData["Hata"] != null)
-        {
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                @TempData["Hata"]
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        }
-        <main role="main">
-            @RenderBody()
-        </main>
-    </div>
+                <div class="d-flex align-items-center gap-2">
+                    @if (SignInManager.IsSignedIn(User))
+                    {
+                        <span class="badge @(User.IsInRole("Admin") ? "bg-warning text-dark" : User.IsInRole("Veteriner") ? "bg-info text-dark" : "bg-success")">
+                            @rolEtiketi
+                        </span>
+                        <span class="text-muted small d-none d-sm-inline">@User.Identity?.Name</span>
+                        <form asp-controller="Hesap" asp-action="Cikis" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Çıkış</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="btn btn-outline-primary btn-sm" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
+                        <a class="btn btn-primary btn-sm" asp-controller="Hesap" asp-action="Kayit">Üye Ol</a>
+                    }
+                </div>
+            </header>
 
-    <footer class="border-top py-3 text-center text-muted small bg-light mt-auto">
-        <div class="container">
-            Veteriner Kliniği Randevu ve Hasta Takip Sistemi • ASP.NET Core MVC & MCP
+            <main role="main" class="app-content">
+                @if (TempData["Mesaj"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        @TempData["Mesaj"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @if (TempData["Hata"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        @TempData["Hata"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
+
+            <footer class="border-top py-3 px-4 text-center text-muted small bg-white">
+                Veteriner Kliniği Randevu ve Hasta Takip Sistemi • ASP.NET Core MVC & MCP
+            </footer>
         </div>
-    </footer>
+    </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
