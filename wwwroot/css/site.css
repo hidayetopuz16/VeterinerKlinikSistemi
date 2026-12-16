@@ -153,3 +153,27 @@ body {
   font-size: 0.82rem;
   color: #64748b;
 }
+
+
+.hero-card {
+    background: linear-gradient(135deg, #0b3b2e 0%, #114b3c 55%, #165e4b 100%) !important;
+    color: #ffffff !important;
+    border-radius: 1.25rem;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.hero-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 22px 22px;
+    pointer-events: none;
+}
+
+.hero-card > * {
+    position: relative;
+    z-index: 1;
+}
