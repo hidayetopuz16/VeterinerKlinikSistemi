@@ -40,10 +40,7 @@ public class RandevuController : Controller
         }
         else if (IsVet)
         {
-            var vet = await _context.Veterinerler.FirstOrDefaultAsync(v => v.UserId == CurrentUserId);
-            query = vet != null
-                ? query.Where(r => r.VeterinerId == vet.Id)
-                : query.Where(r => false);
+            // Ortak veteriner hesabi tum hekimlerin randevularini gorur
         }
         else
         {
@@ -105,12 +102,7 @@ public class RandevuController : Controller
         var randevu = await _context.Randevular.FindAsync(id);
         if (randevu == null) return NotFound();
 
-        if (IsVet && !IsAdmin)
-        {
-            var vet = await _context.Veterinerler.FirstOrDefaultAsync(v => v.UserId == CurrentUserId);
-            if (vet == null || randevu.VeterinerId != vet.Id)
-                return Forbid();
-        }
+
 
         if (randevu.Durum == RandevuDurumu.Tamamlandi || randevu.Durum == RandevuDurumu.Reddedildi)
         {

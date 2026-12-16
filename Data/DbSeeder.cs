@@ -50,25 +50,10 @@ public static class DbSeeder
                 UserName = vetEmail,
                 Email = vetEmail,
                 EmailConfirmed = true,
-                AdSoyad = "Dr. Elif Demir"
+                AdSoyad = "PatiDost Veteriner Hekim Ekibi"
             };
             await userManager.CreateAsync(vetUser, "Sau123!");
             await userManager.AddToRoleAsync(vetUser, "Veteriner");
-        }
-
-        const string vet2Email = "vet2@sakarya.edu.tr";
-        var vet2User = await userManager.FindByEmailAsync(vet2Email);
-        if (vet2User == null)
-        {
-            vet2User = new ApplicationUser
-            {
-                UserName = vet2Email,
-                Email = vet2Email,
-                EmailConfirmed = true,
-                AdSoyad = "Dr. Mert Kaya"
-            };
-            await userManager.CreateAsync(vet2User, "Sau123!");
-            await userManager.AddToRoleAsync(vet2User, "Veteriner");
         }
 
         // 3. Örnek Üyeler (Hayvan Sahipleri)
@@ -147,7 +132,6 @@ public static class DbSeeder
             vet2 = new Veteriner
             {
                 KlinikId = klinik.Id,
-                UserId = vet2User.Id,
                 AdSoyad = "Dr. Mert Kaya",
                 UzmanlikAlani = "Cerrahi, Diş Sağlığı & Bakım"
             };
